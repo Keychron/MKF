@@ -1,0 +1,51 @@
+name: Check Linux and macOS builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        shell: bash
+        run: |
+          python3 -m pip install cmake==3.31.6 ninja -r hpm_sdk/scripts/requirements.txt
+          # SHA-256 values published by xPack for the 15.2.0-1 release.
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64) target=linux-x64; sha=aaaa8060c914851a3e5ee1ba82cc3d6f80972f90638a05c6e823a37557a33758 ;;
+            Darwin-arm64) target=darwin-arm64; sha=6588e8351455fad8aca37551f0e5a5543f3346bfa9a837cf03cbd3bdd4989f8f ;;
+            Darwin-x86_64) target=darwin-x64; sha=98e83f097b10163869dabffd58389ac8e4eb41bae0f67124569158655be593ea ;;
+            *) exit 1 ;;
+          esac
+          cd "$RUNNER_TEMP"
+          base=xpack-riscv-none-elf-gcc-15.2.0-1
+          curl -fsSL --retry 3 -o gcc.tar.gz "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v15.2.0-1/$base-$target.tar.gz"
+          echo "$sha  gcc.tar.gz" | shasum -a 256 -c -
+          tar -xzf gcc.tar.gz
+          echo "GNURISCV_TOOLCHAIN_PATH=$RUNNER_TEMP/$base" >> "$GITHUB_ENV"
+      - name: Build EX99 and verify cache reuse
+        shell: bash
+        run: |
+          ./mkf list-keyboards > "$RUNNER_TEMP/models.txt"
+          grep -Fx keychron/ex99_he_8k "$RUNNER_TEMP/models.txt"
+          ./mkf compile -kb keychron/ex99_he_8k
+          test -s build/output/demo.bin
+          unset GNURISCV_TOOLCHAIN_PATH
+          ./mkf compile -kb keychron/ex99_he_8k
+          test -s build/output/demo.bin

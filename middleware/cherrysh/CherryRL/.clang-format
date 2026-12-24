@@ -1,0 +1,171 @@
+# clang-format configuration file. Intended for clang-format >= 11.0
+#
+# For more information, see:
+#
+#   https://clang.llvm.org/docs/ClangFormat.html
+#   https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+#
+---
+# Language: None, Cpp, Java, JavaScript, ObjC, Proto, TableGen, or TextProto.
+Language:	Cpp
+# BasedOnStyle:	LLVM
+# Indentation offset for access specifiers such as public and private.
+AccessModifierOffset:	-4
+# Alignment after an opening bracket. AlwaysBreak starts a new line after the bracket.
+AlignAfterOpenBracket:	Align
+# Align the equals signs in consecutive assignments.
+AlignConsecutiveAssignments:	false
+# Align bit-field declarations.
+AlignConsecutiveBitFields: true
+# Align names in consecutive declarations.
+AlignConsecutiveDeclarations:	false
+# Align consecutive macro definitions.
+AlignConsecutiveMacros: true
+# Left-align the backslashes used to continue lines.
+AlignEscapedNewlines:	Left
+# Align the operands of binary and ternary expressions.
+AlignOperands:	true
+# Align consecutive trailing comments.
+AlignTrailingComments:	true
+# Allow all parameters of a declaration on the next line.
+AllowAllParametersOfDeclarationOnNextLine:	false
+# Allow short blocks on a single line.
+AllowShortBlocksOnASingleLine:	false
+# Allow short case labels on a single line.
+AllowShortCaseLabelsOnASingleLine:	false
+# Allow short functions on one line. Inline includes in-class definitions and empty functions.
+AllowShortFunctionsOnASingleLine:	None
+# Allow short if statements on a single line.
+AllowShortIfStatementsOnASingleLine:	false
+# Allow short loops on a single line.
+AllowShortLoopsOnASingleLine:	false
+# Deprecated option for breaking after return types in function definitions.
+AlwaysBreakAfterDefinitionReturnType:	None
+# Break after return types. TopLevel excludes member functions.
+# AllDefinitions excludes declarations. TopLevelDefinitions applies only to top-level definitions.
+AlwaysBreakAfterReturnType:	None
+# Break before multiline string literals.
+AlwaysBreakBeforeMultilineStrings:	false
+# Break after template declarations.
+AlwaysBreakTemplateDeclarations:	false
+# When false, call arguments share one line or each use a separate line.
+BinPackArguments:	true
+# When false, function parameters share one line or each use a separate line.
+BinPackParameters:	true
+# Brace wrapping. Applies only when BreakBeforeBraces is Custom.
+BraceWrapping:
+    AfterClass: false
+    AfterControlStatement: false
+    AfterEnum: false
+    AfterFunction: true
+    AfterNamespace: false
+    AfterObjCDeclaration: false
+    AfterStruct: false
+    AfterUnion: false
+    AfterExternBlock: false # Unknown to clang-format-5.0
+    BeforeCatch: false
+    BeforeElse: false
+    IndentBraces: false
+    SplitEmptyFunction: true # Unknown to clang-format-4.0
+    SplitEmptyRecord: true # Unknown to clang-format-4.0
+    SplitEmptyNamespace: true # Unknown to clang-format-4.0
+# Break before binary operators. None breaks after operators; NonAssignment excludes assignments.
+BreakBeforeBinaryOperators:	None
+BreakBeforeBraces:	Custom
+#BreakBeforeInheritanceComma: false # Unknown to clang-format-4.0
+# Break before ternary operators.
+BreakBeforeTernaryOperators:	false
+# Break before commas in constructor initializer lists.
+BreakConstructorInitializersBeforeComma:	false
+BreakAfterJavaFieldAnnotations: false
+BreakStringLiterals: false
+# Column limit. Zero disables the limit.
+ColumnLimit:	0
+# Regular expression for comments the formatter must preserve.
+CommentPragmas:	'^ IWYU pragma:'
+CompactNamespaces: false # Unknown to clang-format-4.0
+# Keep constructor initializers together or put one initializer per line.
+ConstructorInitializerAllOnOneLineOrOnePerLine:	false
+# Indentation width for constructor initializer lists.
+ConstructorInitializerIndentWidth:	4
+# Indentation width for continuation lines.
+ContinuationIndentWidth:	4
+# Omit spaces inside braces in C++11 list initialization.
+Cpp11BracedListStyle:	false
+# Infer pointer and reference alignment from the surrounding code.
+DerivePointerAlignment:	false
+# Disable formatting.
+DisableFormat:	false
+ForEachMacros:
+  - 'SHELL_EXPORT_CMD'
+
+# Detect one-argument-per-line formatting in calls and definitions (experimental).
+ExperimentalAutoDetectBinPacking:	false
+# Indent case labels.
+IndentCaseLabels:	true
+# Indentation width.
+IndentWidth:	4
+# Indent the function name when the return type is on a separate line.
+IndentWrappedFunctionNames:	false
+# Keep empty lines at the start of blocks.
+KeepEmptyLinesAtTheStartOfBlocks:	false
+# Regular expression for macros that open blocks.
+MacroBlockBegin:	''
+# Regular expression for macros that close blocks.
+MacroBlockEnd:	''
+# Maximum number of consecutive empty lines.
+MaxEmptyLinesToKeep:	1
+# Namespace indentation. Inner indents nested namespaces only.
+NamespaceIndentation:	None
+# Indentation width for Objective-C blocks.
+ObjCBlockIndentWidth:	4
+# Add a space after Objective-C @property.
+ObjCSpaceAfterProperty:	false
+# Add a space before Objective-C protocol lists.
+ObjCSpaceBeforeProtocolList:	true
+# Penalty for breaking a function call after the opening parenthesis.
+PenaltyBreakBeforeFirstCallParameter:	30
+# Penalty for breaking a comment.
+PenaltyBreakComment:	10
+# Penalty for the first break before a stream insertion operator.
+PenaltyBreakFirstLessLess:	0
+# Penalty for breaking a string literal.
+PenaltyBreakString:	10
+# Penalty per character beyond the column limit.
+PenaltyExcessCharacter:	100
+# Penalty for putting a function return type on its own line.
+PenaltyReturnTypeOnItsOwnLine:	60
+# Pointer and reference alignment: Left, Right, or Middle.
+PointerAlignment:	Right
+# Allow comment reflow.
+ReflowComments:	false
+# Sort include directives.
+SortIncludes:	false
+# Add a space after a C-style cast.
+SpaceAfterCStyleCast:	false
+# Add a space before assignment operators.
+SpaceBeforeAssignmentOperators:	true
+# Spacing before an opening parenthesis: Never, ControlStatements, or Always.
+SpaceBeforeParens:	ControlStatements
+# Add spaces inside empty parentheses.
+SpaceInEmptyParentheses:	false
+# Number of spaces before a trailing line comment.
+SpacesBeforeTrailingComments:	1
+# Add spaces inside angle brackets.
+SpacesInAngles:	false
+# Add spaces inside container literals, such as arrays and dictionaries.
+SpacesInContainerLiterals:	false
+# Add spaces inside the parentheses of C-style casts.
+SpacesInCStyleCastParentheses:	false
+# Add spaces inside parentheses.
+SpacesInParentheses:	false
+# Add spaces inside square brackets. Lambda captures and unsized arrays are unaffected.
+SpacesInSquareBrackets:	false
+# C++ dialect: Cpp03, Cpp11, or Auto.
+Standard:	Cpp03
+# Tab width.
+TabWidth:	4
+# Tab usage: Never, ForIndentation, ForContinuationAndIndentation, or Always.
+UseTab:	Never
+...
+

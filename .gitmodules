@@ -1,0 +1,4 @@
+[submodule "hpm_sdk"]
+	path = hpm_sdk
+	url = https://github.com/Keychron/HPM_SDK.git
+	update = checkout

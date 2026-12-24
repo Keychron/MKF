@@ -1,0 +1,155 @@
+#!/bin/sh
+set -eu
+
+show_usage() {
+    printf 'Usage:\n'
+    printf '  %s compile [-c] -kb <keyboard>  Configure and build Application firmware.\n' "$0"
+    printf '  %s list-keyboards               List keyboard IDs accepted by -kb.\n' "$0"
+    printf '  %s --help                       Show this help.\n' "$0"
+    printf '\n  -c  Clean build outputs before compiling.\n'
+    printf '\nSet GNURISCV_TOOLCHAIN_PATH to the HPMicro or xPack root containing bin/.\n'
+    printf 'Without a configured root, the script checks the cache and then PATH.\n'
+    printf '\nExample:\n  %s compile -c -kb keychron/ex99_he_8k\n' "$0"
+}
+
+usage_error() {
+    show_usage >&2
+    exit 2
+}
+
+if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
+    show_usage
+    exit 0
+fi
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+app_root="$repo_root/apps"
+
+if [ "$#" -eq 1 ] && [ "$1" = list-keyboards ]; then
+    exec python3 "$app_root/tool/generate_rgb_matrix_center.py" \
+        "$app_root/keychron/keyboard/keymap/keychron_config.h" --list-keyboards
+fi
+
+[ "${1-}" = compile ] || usage_error
+shift
+
+keyboard=
+clean_first=
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -c)
+            [ -z "$clean_first" ] || usage_error
+            clean_first=--clean-first
+            shift
+            ;;
+        -kb)
+            [ -z "$keyboard" ] || usage_error
+            case "${2-}" in
+                ''|-*) usage_error ;;
+            esac
+            keyboard=$2
+            shift 2
+            ;;
+        *) usage_error ;;
+    esac
+done
+[ -n "$keyboard" ] || usage_error
+
+board=keychron_keyboard
+build_dir="$repo_root/build"
+cache="$build_dir/CMakeCache.txt"
+
+cache_value() {
+    sed -n "s/^$1:[^=]*=//p" "$cache" | tr -d '\r'
+}
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+cached_sdk=
+cached_toolchain=
+cached_triplet=
+cached_variant=
+moved=false
+if [ -f "$cache" ]; then
+    cached_source=$(cache_value CMAKE_HOME_DIRECTORY)
+    cached_sdk=$(cache_value HPM_SDK_BASE)
+    cached_toolchain=$(cache_value GNURISCV_TOOLCHAIN_PATH)
+    cached_triplet=$(cache_value CUSTOM_TARGET_TRIPLET)
+    cached_variant=$(cache_value HPM_SDK_TOOLCHAIN_VARIANT)
+    if [ "$cached_source" != "$app_root" ] ||
+       [ "$(cache_value CMAKE_CACHEFILE_DIR)" != "$build_dir" ] ||
+       [ "$(cache_value BOARD)" != "$board" ] ||
+       [ "$(cache_value CMAKE_PROJECT_NAME)" != keychron_mkf ] ||
+       [ "$(cache_value CMAKE_GENERATOR)" != Ninja ]; then
+        moved=true
+    fi
+fi
+
+sdk=${HPM_SDK_BASE:-"$repo_root/hpm_sdk"}
+[ -n "$sdk" ] && [ -f "$sdk/cmake/hpm-sdk-config.cmake" ] ||
+    fail 'Set HPM_SDK_BASE to the custom HPM SDK directory.'
+HPM_SDK_BASE=$(CDPATH= cd -- "$sdk" && pwd -P)
+export HPM_SDK_BASE
+
+toolchain=${GNURISCV_TOOLCHAIN_PATH:-$cached_toolchain}
+if [ -z "$toolchain" ]; then
+    for compiler in riscv32-unknown-elf-gcc riscv-none-elf-gcc; do
+        if executable=$(command -v "$compiler"); then
+            toolchain=$(dirname "$executable")/..
+            break
+        fi
+    done
+fi
+[ -n "$toolchain" ] && [ -d "$toolchain/bin" ] ||
+    fail 'Set GNURISCV_TOOLCHAIN_PATH to the toolchain root containing bin/.'
+GNURISCV_TOOLCHAIN_PATH=$(CDPATH= cd -- "$toolchain" && pwd -P)
+export GNURISCV_TOOLCHAIN_PATH
+if [ "$GNURISCV_TOOLCHAIN_PATH" != "$cached_toolchain" ]; then
+    cached_variant=
+fi
+export HPM_SDK_TOOLCHAIN_VARIANT=${HPM_SDK_TOOLCHAIN_VARIANT-$cached_variant}
+
+# Validate the selected installation before discarding a working cache.
+triplet=
+case "$HPM_SDK_TOOLCHAIN_VARIANT" in
+    ''|gcc)
+        bin=$GNURISCV_TOOLCHAIN_PATH/bin
+        if [ -x "$bin/riscv32-unknown-elf-gcc" ]; then
+            prefix=riscv32-unknown-elf
+        elif [ -x "$bin/riscv-none-elf-gcc" ]; then
+            prefix=riscv-none-elf
+            triplet=$prefix
+        else
+            fail "Expected riscv32-unknown-elf-gcc or riscv-none-elf-gcc in $bin"
+        fi
+        for tool in gcc g++ ar ranlib objcopy objdump; do
+            [ -x "$bin/$prefix-$tool" ] || fail "Missing executable: $bin/$prefix-$tool"
+        done
+        printf 'Compiler: %s\n' "$bin/$prefix-gcc"
+        ;;
+    *) [ "$HPM_SDK_TOOLCHAIN_VARIANT" != "$cached_variant" ] || triplet=$cached_triplet ;;
+esac
+
+set --
+if [ -f "$cache" ] && { [ "$moved" = true ] ||
+    [ "$HPM_SDK_BASE" != "$cached_sdk" ] ||
+    [ "$GNURISCV_TOOLCHAIN_PATH" != "$cached_toolchain" ] ||
+    [ "$HPM_SDK_TOOLCHAIN_VARIANT" != "$cached_variant" ] ||
+    [ "$triplet" != "$cached_triplet" ]; }; then
+    printf 'Project, SDK or toolchain changed. Regenerating CMake cache.\n'
+    set -- --fresh
+fi
+if [ -n "$triplet" ]; then
+    set -- "$@" "-DCUSTOM_TARGET_TRIPLET=$triplet"
+fi
+
+cmake "$@" -S "$app_root" -B "$build_dir" \
+    -G Ninja "-DBOARD=$board" -DCMAKE_BUILD_TYPE=flash_xip \
+    -DRV_ARCH=rv32imac_zicsr_zifencei "-DKEYBOARD=$keyboard" -DANALOG_TRAVEL_VARIANT=auto
+cmake --build "$build_dir" --parallel ${clean_first:+"$clean_first"}
+image="$build_dir/output/demo.bin"
+[ -f "$image" ] && [ -s "$image" ] || fail "Missing or empty firmware image: $image"
+printf '\nFirmware: %s (%s bytes)\n' "$image" "$(wc -c < "$image" | tr -d '[:space:]')"
