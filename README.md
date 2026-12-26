@@ -51,6 +51,23 @@ Hardware schematics, PCB projects, bills of materials and manufacturing files ar
 
 Save any local changes first. On a tracking branch, run `git pull --ff-only`, then `git submodule update --init --recursive`. See [troubleshooting](BUILD.md#7-troubleshooting) if the SDK changes.
 
+## Case study: Keychron Q6 HE 8K
+
+The Keychron Q6 HE 8K runs MKF. RTINGS bought one at retail and ran it through its keyboard test bench. These are the numbers it published on June 16, 2026.
+
+| Measurement | Result | Conditions |
+| --- | --- | --- |
+| Raw Performance | 9.3 | RTINGS score out of 10 |
+| Gaming | 8.9 | RTINGS score out of 10 |
+| Single-key latency | 1.4 ms | Wired, 8000 Hz |
+| Multi-key latency | 1.5 ms | Wired, 8000 Hz |
+| Effective update rate | 8000 Hz | USB polling rate 8000 Hz |
+| Minimum step depth | 0.01 mm | Adjustable input granularity score: 8.8 |
+
+Scores and measurements are from RTINGS.com (test methodology v1.4.3). Latency was measured with 0.10 mm actuation and 0.01 mm Rapid Trigger. See the [full review at RTINGS](https://www.rtings.com/keyboard/reviews/keychron/q6-q1-q3-q16-etc-he-8k).
+
+RTINGS tested the full-size Q6 HE 8K, the model with the most keys in the series. Models with fewer keys have less to scan on each pass, so in theory they can scan faster and respond with lower latency.
+
 ## License
 
 Keychron MKF uses the [GNU General Public License v3.0](LICENSE). Original application code in [`apps/`](apps/) is licensed under GPL-3.0-or-later unless a file specifies other terms.
