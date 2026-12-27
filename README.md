@@ -68,6 +68,18 @@ Scores and measurements are from RTINGS.com (test methodology v1.4.3). Latency w
 
 RTINGS tested the full-size Q6 HE 8K, the model with the most keys in the series. Models with fewer keys have less to scan on each pass, so in theory they can scan faster and respond with lower latency.
 
+## In competition: Legacy
+
+Legacy is a Brazilian Counter-Strike 2 team and Keychron's official CS2 peripherals partner. The keyboard the team competes on is the Keychron Q3 HE 8K, and it runs MKF.
+
+| Record | Result | Period |
+| --- | --- | --- |
+| HLTV world ranking | Top 10 | October 2026 |
+| Valve world ranking, peak | No. 2 | 2026 |
+| International titles | 3 | Since 2025 |
+
+In a professional match, a missed input or a keyboard fault costs rounds, so what a team plays on is a test of stability as much as speed. Legacy has worn the Keychron name on its jersey since October 2026. The ranking and titles above are the team's own record and include results from before the partnership. See the [Keychron × Legacy page](https://www.keychron.com/pages/keychron-legacy).
+
 ## Acknowledgments
 
 MKF builds on code from [QMK Firmware](https://github.com/qmk/qmk_firmware), including key processing, debounce, RGB matrix, VIA support, haptic and encoder handling, and EEPROM wear leveling. The original authors' copyright notices are kept in the source files. Thank you to the QMK community and everyone who has contributed to it.
