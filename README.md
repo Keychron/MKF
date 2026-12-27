@@ -68,6 +68,10 @@ Scores and measurements are from RTINGS.com (test methodology v1.4.3). Latency w
 
 RTINGS tested the full-size Q6 HE 8K, the model with the most keys in the series. Models with fewer keys have less to scan on each pass, so in theory they can scan faster and respond with lower latency.
 
+## Acknowledgments
+
+MKF builds on code from [QMK Firmware](https://github.com/qmk/qmk_firmware), including key processing, debounce, RGB matrix, VIA support, haptic and encoder handling, and EEPROM wear leveling. The original authors' copyright notices are kept in the source files. Thank you to the QMK community and everyone who has contributed to it.
+
 ## License
 
 Keychron MKF uses the [GNU General Public License v3.0](LICENSE). Original application code in [`apps/`](apps/) is licensed under GPL-3.0-or-later unless a file specifies other terms.
