@@ -32,10 +32,7 @@
  *   - KEYCHRON_C75_TMR_8K_JP   : Keychron C75 TMR 8K (JIS JP Layout with Knob)
  *   - KEYCHRON_Q16_HE_8K_US    : Keychron Q16 HE 8K (ANSI US Layout)
  *   - KEYCHRON_Q16_HE_8K_UK    : Keychron Q16 HE 8K (ISO UK Layout)
- *   - KEYCHRON_C3_HE_8K        : Keychron C3 HE 8K
  *   - KEYCHRON_C3_HE_8K_JIS    : Keychron C3 HE 8K JIS
- *   - KEYCHRON_C75_HE_8K       : Keychron C75 HE 8K
- *   - KEYCHRON_X60_HE_8K       : Keychron X60 HE 8K (60% ANSI Layout, CHYT6028 LED)
  *   - KEYCHRON_Q18_HE_8K : Keychron Q18 HE 8K (75% ANSI Layout)
  *   - KEYCHRON_Q19_HE_8K       : Keychron Q19 HE 8K (60% ANSI Layout, CHYT6028 LED)
  *   - KEYCHRON_C4_HE_8K         : Keychron C4 HE 8K (Full-size ANSI US Layout)
@@ -83,9 +80,7 @@
 // #define KEYCHRON_Q6_HE_8K_JIS      /* Keychron Q6 HE 8K JIS Layout */
 // #define KEYCHRON_Q6_HE_8K_V3         /* Keychron Q6 HE 8K V3 ANSI US Layout */
 // #define KEYCHRON_Q1_HE_MARBLE_8K  /* Keychron Q1 HE Marble 8K ANSI Layout */
-// #define KEYCHRON_C3_HE_8K         /* Keychron C3 HE 8K */
 // #define KEYCHRON_C3_HE_8K_JIS     /* Keychron C3 HE 8K JIS */
-// #define KEYCHRON_C75_HE_8K        /* Keychron C75 HE 8K */
 // #define KEYCHRON_J8_HE_8K_UK      /* Keychron J8 HE 8K UK Layout */
 // #define KEYCHRON_J8_HE_8K_QNXJ    /* Keychron J8 HE 8K QNXJ */
 // #define KEYCHRON_J8_HE_8K_JY      /* Keychron J8 HE 8K JY */
@@ -94,7 +89,6 @@
 // #define KEYCHRON_C75_TMR_8K_JP     /* Keychron C75 TMR 8K 75% JIS JP Layout with Knob */
 // #define KEYCHRON_Q16_HE_8K_US     /* Keychron Q16 HE 8K ANSI US Layout */
 // #define KEYCHRON_Q16_HE_8K_UK     /* Keychron Q16 HE 8K ISO UK Layout */
-// #define KEYCHRON_X60_HE_8K        /* Keychron X60 HE 8K 60% ANSI Layout */
 // #define KEYCHRON_Q18_HE_8K              /* Keychron Q18 HE 8K (75% ANSI Layout) */
 // #define KEYCHRON_Q19_HE_8K        /* Keychron Q19 HE 8K 60% ANSI Layout */
 // #define KEYCHRON_C4_HE_8K          /* Keychron C4 HE 8K (Full-size ANSI US Layout) */
@@ -155,8 +149,6 @@
 #include "keychron_q6_he_8k_v3.h"
 #elif defined(KEYCHRON_Q1_HE_MARBLE_8K)
 #include "keychron_q1_he_marble_8k.h"
-#elif defined(KEYCHRON_C3_HE_8K)
-#include "keychron_c3_he_8k.h"
 #elif defined(KEYCHRON_C3_HE_8K_JIS)
 #include "keychron_c3_he_8k_jis.h"
 #elif defined(KEYCHRON_J8_HE_8K_UK)
@@ -165,8 +157,6 @@
 #include "keychron_j8_he_8k_qnxj.h"
 #elif defined(KEYCHRON_J8_HE_8K_JY)
 #include "keychron_j8_he_8k_jy.h"
-#elif defined(KEYCHRON_C75_HE_8K)
-#include "keychron_c75_he_8k.h"
 #elif defined(KEYCHRON_Q20_HE_8K_US)
 #include "keychron_q20_he_8k_us.h"
 #elif defined(KEYCHRON_Q1_SE_8K_US)
@@ -177,8 +167,6 @@
 #include "keychron_q16_he_8k_us.h"
 #elif defined(KEYCHRON_Q16_HE_8K_UK)
 #include "keychron_q16_he_8k_uk.h"
-#elif defined(KEYCHRON_X60_HE_8K)
-#include "keychron_x60_he_8k.h"
 #elif defined(KEYCHRON_Q18_HE_8K)
 #include "keychron_q18_he_8k.h"
 #elif defined(KEYCHRON_Q19_HE_8K)

@@ -17,21 +17,24 @@ git submodule status
 ## Build and update
 
 1. Follow the [Linux, WSL and macOS setup](BUILD.md#3-linux-wsl-and-macos) or [Windows PowerShell setup](BUILD.md#4-native-windows-powershell). Run commands from the repository root.
-2. List keyboard IDs and select the exact model, layout and hardware revision. The examples use `keychron/ex99_he_8k`.
-3. [Verify the build](BUILD.md#verify-the-build), then open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the matching `build/output/demo.bin`.
+2. List keyboard IDs and build the firmware for your model and layout. The examples below use the Keychron Q6 HE 8K with the US ANSI layout (`keychron/q6_he_8k_us`).
+3. [Verify the build](BUILD.md#verify-the-build). Check the keyboard configuration and the `.bin` path printed by the build script, for example `build/output/keychron_q6_he_8k_us_1060_v1.1.0.bin`.
+4. [Flash the firmware](BUILD.md#6-flash-the-firmware). Open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file.
+
+**Before flashing**, compare the USB product ID (PID) in the generated filename (`1060` in this example) with the PID reported by the original Keychron firmware. If they differ unexpectedly, recheck your build configuration. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
 
 **Windows PowerShell 5.1 or PowerShell 7** (see [first-time setup](BUILD.md#4-native-windows-powershell))
 
 ```powershell
 .\mkf.ps1 list-keyboards
-.\mkf.ps1 compile -kb keychron/ex99_he_8k
+.\mkf.ps1 compile -kb keychron/q6_he_8k_us
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
 ./mkf list-keyboards
-./mkf compile -kb keychron/ex99_he_8k
+./mkf compile -kb keychron/q6_he_8k_us
 ```
 
 ## Source layout

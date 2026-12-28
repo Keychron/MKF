@@ -6,7 +6,7 @@ $PSNativeCommandUseErrorActionPreference = $false
 $usage = @'
 Usage:
   .\mkf.ps1 list-keyboards
-  .\mkf.ps1 compile [-c] -kb keychron/ex99_he_8k
+  .\mkf.ps1 compile [-c] -kb keychron/q6_he_8k_us
 
   -c  Clean build outputs before compiling.
   Set GNURISCV_TOOLCHAIN_PATH to the xPack directory containing bin.
@@ -120,7 +120,8 @@ function Invoke-KeyboardBuild {
     $buildArgs = @('--build',$build,'--parallel')
     if ($c) { $buildArgs += '--clean-first' }
     Invoke-Checked cmake $buildArgs
-    $image = Get-Item -LiteralPath "$build/output/demo.bin" -ErrorAction Stop
+    $appName = Get-Content -LiteralPath "$build/generated/app-name.txt" -Encoding ASCII
+    $image = Get-Item -LiteralPath "$build/output/$appName.bin" -ErrorAction Stop
     if ($image.PSIsContainer -or !$image.Length) { throw "Invalid firmware image: $($image.FullName)" }
     Write-Host "Firmware: $($image.FullName) ($($image.Length) bytes)"
 }

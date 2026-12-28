@@ -20,6 +20,29 @@ set(CONFIG_USB_DEVICE_HID 1)
 # set(HPM_MATH_DSP_SES_LIB "libdspf")
 
 include(cmake/keyboard_sdk.cmake)
+set(KEYBOARD "" CACHE STRING "Keyboard model, for example keychron/q3_he_8k_v3")
+string(REPLACE "/" "_" keyboard_project "${KEYBOARD}")
+string(TOUPPER "${keyboard_project}" keyboard_project)
+set(rgb_config "${CMAKE_CURRENT_SOURCE_DIR}/keychron/keyboard/keymap/keychron_config.h")
+set(rgb_generator "${CMAKE_CURRENT_SOURCE_DIR}/tool/generate_rgb_matrix_center.py")
+execute_process(
+    COMMAND "${python_exec}" "${rgb_generator}" "${rgb_config}"
+            "${CMAKE_CURRENT_BINARY_DIR}/generated/rgb_matrix_center.h"
+            "--app-name-file=${CMAKE_CURRENT_BINARY_DIR}/generated/app-name.txt"
+            "--keyboard=${keyboard_project}"
+    RESULT_VARIABLE rgb_result
+    OUTPUT_VARIABLE rgb_keyboard_header
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+if(NOT rgb_result STREQUAL "0")
+    message(FATAL_ERROR "Keyboard configuration failed: ${rgb_result}")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${rgb_config}" "${rgb_generator}" "${rgb_keyboard_header}")
+
+# HPM SDK derives all four output names when the package is loaded.
+file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/generated/app-name.txt" APP_NAME)
+message(STATUS "Firmware image: ${APP_NAME}.bin")
 find_package(hpm-sdk REQUIRED HINTS "$ENV{HPM_SDK_BASE}")
 sdk_compile_definitions(-D__DISABLE_AUTO_NEGO=0)
 sdk_compile_definitions(-D__threadx_irq_stack_top=_stack)
@@ -36,25 +59,6 @@ sdk_compile_options("-O3")
 project(keychron_mkf)
 
 add_subdirectory(../middleware "${CMAKE_CURRENT_BINARY_DIR}/app_middleware")
-
-set(KEYBOARD "" CACHE STRING "Keyboard model, for example keychron/q3_he_8k_v3")
-string(REPLACE "/" "_" keyboard_project "${KEYBOARD}")
-string(TOUPPER "${keyboard_project}" keyboard_project)
-set(rgb_config "${CMAKE_CURRENT_SOURCE_DIR}/keychron/keyboard/keymap/keychron_config.h")
-set(rgb_generator "${CMAKE_CURRENT_SOURCE_DIR}/tool/generate_rgb_matrix_center.py")
-execute_process(
-    COMMAND "${PYTHON_EXECUTABLE}" "${rgb_generator}" "${rgb_config}"
-            "${CMAKE_CURRENT_BINARY_DIR}/generated/rgb_matrix_center.h"
-            "--keyboard=${keyboard_project}"
-    RESULT_VARIABLE rgb_result
-    OUTPUT_VARIABLE rgb_keyboard_header
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-if(NOT rgb_result STREQUAL "0")
-    message(FATAL_ERROR "RGB matrix coordinate generation failed: ${rgb_result}")
-endif()
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${rgb_config}" "${rgb_generator}" "${rgb_keyboard_header}")
 
 if(NOT keyboard_project STREQUAL "")
     sdk_compile_definitions(KEYCHRON_CONFIG_FROM_BUILD "${keyboard_project}")

@@ -9,7 +9,7 @@ show_usage() {
     printf '\n  -c  Clean build outputs before compiling.\n'
     printf '\nSet GNURISCV_TOOLCHAIN_PATH to the HPMicro or xPack root containing bin/.\n'
     printf 'Without a configured root, the script checks the cache and then PATH.\n'
-    printf '\nExample:\n  %s compile -c -kb keychron/ex99_he_8k\n' "$0"
+    printf '\nExample:\n  %s compile -c -kb keychron/q6_he_8k_us\n' "$0"
 }
 
 usage_error() {
@@ -150,6 +150,7 @@ cmake "$@" -S "$app_root" -B "$build_dir" \
     -G Ninja "-DBOARD=$board" -DCMAKE_BUILD_TYPE=flash_xip \
     -DRV_ARCH=rv32imac_zicsr_zifencei "-DKEYBOARD=$keyboard" -DANALOG_TRAVEL_VARIANT=auto
 cmake --build "$build_dir" --parallel ${clean_first:+"$clean_first"}
-image="$build_dir/output/demo.bin"
+app_name=$(cat "$build_dir/generated/app-name.txt")
+image="$build_dir/output/$app_name.bin"
 [ -f "$image" ] && [ -s "$image" ] || fail "Missing or empty firmware image: $image"
 printf '\nFirmware: %s (%s bytes)\n' "$image" "$(wc -c < "$image" | tr -d '[:space:]')"

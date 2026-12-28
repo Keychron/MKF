@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 import re
-from typing import List
+from typing import List, Tuple
 
 
 KEYBOARD_INCLUDES = re.compile(
@@ -20,7 +20,7 @@ def list_keyboards(config: Path) -> List[str]:
     )
 
 
-def select_keyboard_header(config: Path, project: str) -> Path:
+def select_keyboard(config: Path, project: str) -> Tuple[str, Path]:
     config_text = config.read_text(encoding="utf-8", errors="ignore")
     if not project:
         selection_match = re.search(
@@ -49,12 +49,26 @@ def select_keyboard_header(config: Path, project: str) -> Path:
     keyboard_header = config.parent / header
     if not keyboard_header.is_file():
         raise RuntimeError(f"Keyboard {project!r} requires the missing header {keyboard_header.name}.")
-    return keyboard_header
+    return project, keyboard_header
 
 
-def generate_rgb_matrix_center(config: Path, output: Path, project: str = "") -> Path:
-    keyboard_header = select_keyboard_header(config, project)
-    keyboard_text = keyboard_header.read_text(encoding="utf-8", errors="ignore")
+def firmware_name(project: str, header: Path, text: str) -> str:
+    def hex_word(macro: str) -> str:
+        values = re.findall(
+            rf"^[ \t]*#define[ \t]+{macro}[ \t]+0[xX]([0-9a-fA-F]{{4}})[ \t]*(?://|/\*|$)",
+            text, re.MULTILINE,
+        )
+        if len(values) != 1:
+            raise RuntimeError(f"Expected one four-digit hex definition of {macro} in {header}")
+        return values[0]
+
+    pid = hex_word("KB_PRODUCT_ID")
+    version = hex_word("KB_DEVICE_VER").lower()
+    major = version[:2].lstrip("0") or "0"
+    return f"{project.lower()}_{pid.upper()}_v{major}.{version[2]}.{version[3]}"
+
+
+def generate_rgb_matrix_center(keyboard_header: Path, keyboard_text: str, output: Path) -> None:
     positions_match = re.search(
         r"^[ \t]*#define[ \t]+KB_LED_POSITIONS\b(.*?)"
         r"(?=^[ \t]*#define[ \t]+KB_LED_FLAGS\b)",
@@ -91,7 +105,6 @@ def generate_rgb_matrix_center(config: Path, output: Path, project: str = "") ->
     output.parent.mkdir(parents=True, exist_ok=True)
     if not output.exists() or output.read_bytes() != data:
         output.write_bytes(data)
-    return keyboard_header
 
 
 if __name__ == "__main__":
@@ -100,6 +113,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--keyboard", default="", help="Keyboard project macro selected by CMake.")
     parser.add_argument("--list-keyboards", action="store_true", help="List models with configuration headers.")
+    parser.add_argument("--app-name-file", type=Path, help="Write the SDK output basename for this model.")
     args = parser.parse_args()
     try:
         if args.list_keyboards:
@@ -108,6 +122,12 @@ if __name__ == "__main__":
         elif args.output is None:
             parser.error("an output path is required when generating RGB matrix bounds")
         else:
-            print(generate_rgb_matrix_center(args.config, args.output, args.keyboard).as_posix())
+            project, header = select_keyboard(args.config, args.keyboard)
+            text = header.read_text(encoding="utf-8", errors="ignore")
+            generate_rgb_matrix_center(header, text, args.output)
+            if args.app_name_file:
+                name = firmware_name(project, header, text)
+                args.app_name_file.write_bytes((name + "\n").encode("ascii"))
+            print(header.as_posix())
     except (OSError, RuntimeError) as error:
         parser.error(str(error))
