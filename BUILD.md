@@ -1,6 +1,6 @@
 # Keychron Magnetic Keyboard Firmware - Build Guide
 
-Use `mkf` on Linux, WSL and macOS or `mkf.ps1` on Windows. Both scripts build firmware for the keyboard ID you select.
+Run `./mkf` on Linux, WSL and macOS or `.\mkf` in Windows PowerShell 5.1 or PowerShell 7 on Windows. PowerShell resolves `.\mkf` to `.\mkf.ps1`. Both scripts build firmware for the keyboard ID you select.
 
 **Upgrading an existing checkout** — Both scripts now write firmware to `build/output/<keyboard>_<PID>_v<version>.bin`. An old `demo.bin` or images for previous builds may still be present. Use the path printed by the latest successful build. If you relied on a cached compiler path, set `GNURISCV_TOOLCHAIN_PATH` again for the first build.
 
@@ -104,8 +104,8 @@ Run these commands from the repository root. Replace the example path with the d
 
 ```powershell
 $env:GNURISCV_TOOLCHAIN_PATH = 'C:\tools\xpack-riscv-none-elf-gcc-15.2.0-1'
-.\mkf.ps1 list-keyboards
-.\mkf.ps1 compile -kb keychron/q6_he_8k_us
+.\mkf list-keyboards
+.\mkf compile -kb keychron/q6_he_8k_us
 ```
 
 Listing models requires only Python. The first compile creates `.venv` and installs Ninja and the SDK Python dependencies with pip if missing. This may require network access. The script checks the pinned revision and builds directly with `hpm_sdk/`. If you previously set `HPM_SDK_BASE` manually, update it to the SDK in this checkout.
@@ -140,7 +140,7 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Undefined
 Run just the compile command in a new session. The script checks `GNURISCV_TOOLCHAIN_PATH`, then the cached toolchain, then PATH. Set the variable again when changing compilers or after deleting the cache if GCC is absent from PATH. Python and Ninja are selected by full path. No virtual environment activation is required.
 
 ```powershell
-.\mkf.ps1 compile -kb keychron/q6_he_8k_us
+.\mkf compile -kb keychron/q6_he_8k_us
 ```
 
 Add `-c` after `compile` for a clean rebuild. The script refreshes incomplete or mismatched CMake caches, stops on configuration errors and prints the firmware path after a successful build. Continue to [verify the build](#verify-the-build).
@@ -195,7 +195,14 @@ If your keyboard is still running the original Keychron firmware, look up its US
 
 An unexpected PID mismatch may mean you selected the wrong build configuration. Recheck your selection before flashing. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
 
-Put the keyboard into BOOT mode, open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file. No conversion is required.
+### Entering BOOT mode
+
+- **Esc key** — Disconnect the USB cable, hold down **Esc**, and reconnect the cable. Entering BOOT mode this way **clears all saved keyboard settings**.
+- **Physical button under the spacebar** — Disconnect the USB cable and remove the spacebar keycap. Hold down the physical button under the spacebar and reconnect the cable. Entering BOOT mode this way **preserves all saved keyboard settings**.
+
+### Updating the firmware
+
+Once the keyboard is in BOOT mode, open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file. No conversion is required.
 
 The example commands reuse the same output directory across models. Save a separate copy before building another model if you need both files.
 
@@ -203,7 +210,7 @@ The example commands reuse the same output directory across models. Save a separ
 
 | Symptom | What to check |
 | --- | --- |
-| `could not find CMAKE_PROJECT_NAME in Cache` or missing Ninja | A previous configuration failed. Run `.\mkf.ps1 compile -kb keychron/q6_he_8k_us` with your model ID. If configuration fails again, check the first error above the build message. |
+| `could not find CMAKE_PROJECT_NAME in Cache` or missing Ninja | A previous configuration failed. Run `.\mkf compile -kb keychron/q6_he_8k_us` with your model ID. If configuration fails again, check the first error above the build message. |
 | Missing SDK or USB interfaces | Follow [the SDK check](#1-get-the-source). If using CMake directly, set `HPM_SDK_BASE` to the current checkout's `hpm_sdk` directory and configure with `--fresh`. |
 | GCC or another tool is missing | Check that `gcc`, `g++`, `ar`, `ranlib`, `objcopy` and `objdump` share the same prefix in the toolchain's `bin` directory. Set `GNURISCV_TOOLCHAIN_PATH` explicitly and unset `HPM_SDK_TOOLCHAIN_VARIANT` when switching toolchains. |
 | Python cannot import `yaml` or `jinja2` | Activate the virtual environment and reinstall the SDK dependencies. If CMake selects another interpreter, add `-Dpython_exec:FILEPATH=<path-to-venv-python>` to the configure command. |

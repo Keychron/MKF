@@ -5,8 +5,8 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $usage = @'
 Usage:
-  .\mkf.ps1 list-keyboards
-  .\mkf.ps1 compile [-c] -kb keychron/q6_he_8k_us
+  .\mkf list-keyboards
+  .\mkf compile [-c] -kb keychron/q6_he_8k_us
 
   -c  Clean build outputs before compiling.
   Set GNURISCV_TOOLCHAIN_PATH to the xPack directory containing bin.
@@ -63,7 +63,7 @@ function Invoke-KeyboardBuild {
         $models = Invoke-Checked $launcher ($prefix + $listArgs)
     }
     if ($Command -eq 'list-keyboards') { return $models }
-    if ($models -cnotcontains $kb) { throw "Unknown keyboard '$kb'. Run .\mkf.ps1 list-keyboards." }
+    if ($models -cnotcontains $kb) { throw "Unknown keyboard '$kb'. Run .\mkf list-keyboards." }
 
     $cache = @{}
     $cacheFile = "$build/CMakeCache.txt"

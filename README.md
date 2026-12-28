@@ -21,13 +21,15 @@ git submodule status
 3. [Verify the build](BUILD.md#verify-the-build). Check the keyboard configuration and the `.bin` path printed by the build script, for example `build/output/keychron_q6_he_8k_us_1060_v1.1.0.bin`.
 4. [Flash the firmware](BUILD.md#6-flash-the-firmware). Open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file.
 
+Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved keyboard settings. To keep them, use the **physical button under the spacebar** instead.
+
 **Before flashing**, compare the USB product ID (PID) in the generated filename (`1060` in this example) with the PID reported by the original Keychron firmware. If they differ unexpectedly, recheck your build configuration. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
 
 **Windows PowerShell 5.1 or PowerShell 7** (see [first-time setup](BUILD.md#4-native-windows-powershell))
 
 ```powershell
-.\mkf.ps1 list-keyboards
-.\mkf.ps1 compile -kb keychron/q6_he_8k_us
+.\mkf list-keyboards
+.\mkf compile -kb keychron/q6_he_8k_us
 ```
 
 **Linux, WSL and macOS**
