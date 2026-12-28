@@ -2,7 +2,7 @@
 
 MKF is the open-source firmware for supported Keychron magnetic keyboards. This repository includes keyboard configurations, drivers, board support and build tools.
 
-[Build guide](BUILD.md) | [Supported models](apps/keychron/keyboard/keymap/keychron_config.h) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md)
+[Build guide](BUILD.md) | [Supported models](apps/keychron/keyboard/keymap/) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md)
 
 ## Get the source
 
@@ -43,7 +43,8 @@ Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved 
 
 | Task | Start here |
 | --- | --- |
-| Find keyboard IDs and model headers | [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h) |
+| Find keyboard IDs, PIDs and configuration headers | [Keyboard directory](apps/keychron/keyboard/keymap/) |
+| See how a build ID selects a header | [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h) |
 | Inspect the firmware sources | [Application](apps/) |
 | Check build options and dependencies | [Application CMakeLists.txt](apps/CMakeLists.txt) |
 | Review board configuration | [Keyboard board configuration](boards/keychron_keyboard) |
@@ -58,7 +59,7 @@ Save any local changes first. On a tracking branch, run `git pull --ff-only`, th
 
 ## Case study: Keychron Q6 HE 8K
 
-The Keychron Q6 HE 8K runs MKF. RTINGS bought one at retail and ran it through its keyboard test bench. These are the numbers it published on June 16, 2026.
+The [Keychron Q6 HE 8K](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) runs MKF. RTINGS bought one at retail and ran it through its keyboard test bench. These are the numbers it published on June 16, 2026.
 
 | Measurement | Result | Conditions |
 | --- | --- | --- |

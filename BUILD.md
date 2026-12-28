@@ -172,6 +172,8 @@ cmake --build build --parallel
 
 ### Keyboard models and key travel curves
 
+Browse the [keyboard directory](apps/keychron/keyboard/keymap/) to find the build ID and USB PID for each variant. Each product folder contains a shared `readme.md` and a configuration header for each supported layout or version. For example, the [Q6 HE 8K folder](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) covers US, UK, JIS, V3 and QNJY builds.
+
 - Set `-DKEYBOARD=` to a model defined in [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h). For example, `keychron/q3_he_8k_v3` selects `KEYCHRON_Q3_HE_8K_V3`. Omitting the option reuses the cached model. On the first configuration without a selection, or if you pass an empty value, the build uses the header's default model.
 - `-DANALOG_TRAVEL_VARIANT=auto` selects a [key travel curve](apps/keychron/analog_matrix/analog_travel.c) for the model. If you previously set a fixed curve, restore `auto` when changing keyboards.
 - When you edit the LED coordinates in the selected model header, the next Ninja build triggers CMake to regenerate `generated/rgb_matrix_center.h`.
