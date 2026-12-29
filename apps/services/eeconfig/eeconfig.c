@@ -5,6 +5,7 @@
 #include "eeconfig.h"
 #include "eeprom_driver.h"
 #include "analog_matrix_eeconfig.h"
+#include "user_hooks.h"
 
 #if defined(VIA_ENABLE)
 bool via_eeprom_is_valid(void);
@@ -64,6 +65,7 @@ void eeconfig_init(void)
     eeconfig_init_via();
 #endif
     eeconfig_init_kb();
+    eeconfig_init_user();
     eeconfig_init_post();
 }
 

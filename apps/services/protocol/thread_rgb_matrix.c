@@ -24,7 +24,7 @@ void thread_rgb_matrix_entry(ULONG param)
     for (;;) {
         rgb_matrix_task();
 #if defined(SIDE_LED_VDD)
-        housekeeping_task_user();
+        side_led_task();
 #endif
         led_task();
         os_state_indicate();

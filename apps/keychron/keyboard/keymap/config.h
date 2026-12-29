@@ -10,7 +10,7 @@
 enum layers {
     WIN_BASE,
     WIN_FN,
-#ifdef KB_KEYMAP_WIN_2
+#ifdef KB_WIN_FN1_ENABLE
     WIN_FN1,
 #else
     WIN_L2,
@@ -21,8 +21,8 @@ enum layers {
     WIN_L6,
     WIN_L7,
 };
-#elif defined(KB_KEYMAP_WIN_MAC) || defined(KB_FN2_ENABLE)
-// Q2 HE 8K V2
+#elif defined(KB_FN2_ENABLE)
+// Q2 HE 8K
 enum layers {
     MAC_BASE,
     WIN_BASE,
@@ -180,6 +180,13 @@ enum layers {
 #define DYNAMIC_KEYMAP_LAYER_COUNT KB_DYNAMIC_KEYMAP_LAYER_COUNT
 #else
 #define DYNAMIC_KEYMAP_LAYER_COUNT 8
+#endif
+
+// Compiled layers can differ from the number stored in EEPROM.
+#ifdef KB_KEYMAP_LAYER_COUNT
+#define KEYMAP_LAYER_COUNT KB_KEYMAP_LAYER_COUNT
+#else
+#define KEYMAP_LAYER_COUNT DYNAMIC_KEYMAP_LAYER_COUNT
 #endif
 
 /* Use configured matrix dimensions from keyboard config */
@@ -577,20 +584,3 @@ enum layers {
 
 /* Use configured MATRIX_INDEX_VALUE from keyboard config */
 #define MATRIX_INDEX_VALUE  KB_MATRIX_INDEX_VALUE
-
-/* Use configured KEYMAP values from keyboard config */
-#define KEYMAP_WIN_0_VAL KB_KEYMAP_WIN_0
-#define KEYMAP_WIN_1_VAL KB_KEYMAP_WIN_1
-#ifdef KB_KEYMAP_WIN_2
-#define KEYMAP_WIN_2_VAL KB_KEYMAP_WIN_2
-#endif
-#ifdef KB_KEYMAP_RESERVE_VAL
-#define KEYMAP_RESERVE_VAL KB_KEYMAP_RESERVE_VAL
-#endif
-#ifdef KB_KEYMAP_WIN_MAC
-#define KEYMAP_WIN_MAC_VAL KB_KEYMAP_WIN_MAC
-#endif
-#ifndef KB_WIN_ONLY
-#define KEYMAP_MAC_0_VAL KB_KEYMAP_MAC_0
-#define KEYMAP_MAC_1_VAL KB_KEYMAP_MAC_1
-#endif

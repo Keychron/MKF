@@ -2,7 +2,7 @@
 
 ![Keychron J2 HE 8K](./keyboard.jpg)
 
-The Keychron J2 HE 8K is a 75% magnetic keyboard. Supported configurations include Standard, US ANSI.
+The Keychron J2 HE 8K is a 75% magnetic keyboard. This configuration supports the Windows ANSI layout.
 
 [Build and flash MKF](#option-a-build-and-flash-firmware) or [customize settings in Keychron Launcher](#option-b-use-keychron-launcher).
 
@@ -18,8 +18,7 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| Standard | `0x0416` | 6 x 16 | [`keychron/j2_he_8k`](keychron_j2_he_8k.h) |
-| US ANSI | `0x0488` | 6 x 16 | [`keychron/j2_he_8k_us`](keychron_j2_he_8k_us.h) |
+| Windows ANSI | `0x0416` | 6 x 16 | [`keychron/j2_he_8k/ansi`](ansi/config.h) |
 
 ### Build
 
@@ -28,16 +27,22 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/j2_he_8k
-.\mkf compile -kb keychron/j2_he_8k_us
+.\mkf compile -kb keychron/j2_he_8k/ansi
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/j2_he_8k
-./mkf compile -kb keychron/j2_he_8k_us
+./mkf compile -kb keychron/j2_he_8k/ansi
 ```
+
+### Edit the keymap
+
+Edit [ansi/keymap.c](ansi/keymap.c) and rebuild with the same command. Hardware settings are in [ansi/config.h](ansi/config.h).
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../user_hooks.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

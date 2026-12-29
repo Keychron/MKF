@@ -19,6 +19,7 @@
 #include "indicators_effect.h"
 #include "via.h"
 #include "keychron_task.h"
+#include "user_hooks.h"
 #include "led.h"
 #include "keychron_common.h"
 #include "eeconfig.h"
@@ -211,6 +212,7 @@ int keyboard_init(void)
     default_layer_set(saved_default_layer);
 #endif
 
+    keyboard_post_init_user();
 #ifdef WDG_ENABLE
     ewdg_reset_init(1000);
 #endif
@@ -248,6 +250,7 @@ bool keyboard_task(void)
     keyboard_post_task();
 
     keychron_task();
+    housekeeping_task_user();
 #ifdef WDG_ENABLE
     wdg_refresh();
 #endif

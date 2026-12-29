@@ -6,7 +6,7 @@ $PSNativeCommandUseErrorActionPreference = $false
 $usage = @'
 Usage:
   .\mkf list-keyboards
-  .\mkf compile [-c] -kb keychron/q6_he_8k_us
+  .\mkf compile [-c] -kb keychron/q6_he_8k/ansi
 
   -c  Clean build outputs before compiling.
   Set GNURISCV_TOOLCHAIN_PATH to the xPack directory containing bin.
@@ -81,11 +81,11 @@ function Invoke-KeyboardBuild {
     if (!(Test-Path -LiteralPath $python)) {
         Invoke-Checked $launcher ($prefix + @('-m','venv','.venv'))
     }
-    & $python -c "import importlib.util as u, sys; sys.exit(not all(u.find_spec(m) for m in ('yaml','jinja2')))"
+    & $python -c "import importlib.util as u, sys; sys.exit(u.find_spec('yaml') is None)"
     if ($LASTEXITCODE -or !(Test-Path -LiteralPath $ninja)) {
         Invoke-Checked $python @('-m','pip','install','ninja','-r','hpm_sdk/scripts/requirements.txt')
     }
-    Invoke-Checked $python @('-c','import yaml, jinja2')
+    Invoke-Checked $python @('-c','import yaml')
     Invoke-Checked $ninja @('--version')
 
     # Bind paths explicitly so configuration also works in a new PowerShell session.

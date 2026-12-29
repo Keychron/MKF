@@ -18,9 +18,9 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| US ANSI | `0x10F3` | 5 x 15 | [`keychron/q16_he_8k_us`](keychron_q16_he_8k_us.h) |
-| UK ISO | `0x10F4` | 5 x 15 | [`keychron/q16_he_8k_uk`](keychron_q16_he_8k_uk.h) |
-| V2 ANSI | `0x10F6` | 5 x 15 | [`keychron/q16_he_8k_v2`](keychron_q16_he_8k_v2.h) |
+| US ANSI | `0x10F3` | 5 x 15 | [`keychron/q16_he_8k/ansi`](ansi/config.h) |
+| UK ISO | `0x10F4` | 5 x 15 | [`keychron/q16_he_8k/iso`](iso/config.h) |
+| V2 ANSI | `0x10F6` | 5 x 15 | [`keychron/q16_he_8k/ansi_v2`](ansi_v2/config.h) |
 
 ### Build
 
@@ -29,18 +29,26 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/q16_he_8k_us
-.\mkf compile -kb keychron/q16_he_8k_uk
-.\mkf compile -kb keychron/q16_he_8k_v2
+.\mkf compile -kb keychron/q16_he_8k/ansi
+.\mkf compile -kb keychron/q16_he_8k/iso
+.\mkf compile -kb keychron/q16_he_8k/ansi_v2
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/q16_he_8k_us
-./mkf compile -kb keychron/q16_he_8k_uk
-./mkf compile -kb keychron/q16_he_8k_v2
+./mkf compile -kb keychron/q16_he_8k/ansi
+./mkf compile -kb keychron/q16_he_8k/iso
+./mkf compile -kb keychron/q16_he_8k/ansi_v2
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [ansi/keymap.c](ansi/keymap.c), [iso/keymap.c](iso/keymap.c), [ansi_v2/keymap.c](ansi_v2/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../user_hooks.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

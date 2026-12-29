@@ -18,11 +18,11 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| US ANSI | `0x1060` | 6 x 22 | [`keychron/q6_he_8k_us`](keychron_q6_he_8k_us.h) |
-| UK ISO | `0x1061` | 6 x 22 | [`keychron/q6_he_8k_uk`](keychron_q6_he_8k_uk.h) |
-| Japanese JIS | `0x1062` | 6 x 22 | [`keychron/q6_he_8k_jis`](keychron_q6_he_8k_jis.h) |
-| V3 ANSI | `0x1063` | 6 x 22 | [`keychron/q6_he_8k_v3`](keychron_q6_he_8k_v3.h) |
-| QNJY US ANSI | `0x1064` | 6 x 22 | [`keychron/q6_qnjy_he_8k_us`](keychron_q6_qnjy_he_8k_us.h) |
+| US ANSI | `0x1060` | 6 x 22 | [`keychron/q6_he_8k/ansi`](ansi/config.h) |
+| UK ISO | `0x1061` | 6 x 22 | [`keychron/q6_he_8k/iso`](iso/config.h) |
+| Japanese JIS | `0x1062` | 6 x 22 | [`keychron/q6_he_8k/jis`](jis/config.h) |
+| V3 ANSI | `0x1063` | 6 x 22 | [`keychron/q6_he_8k/ansi_v3`](ansi_v3/config.h) |
+| QNJY US ANSI | `0x1064` | 6 x 22 | [`keychron/q6_he_8k/ansi_qnjy`](ansi_qnjy/config.h) |
 
 ### Build
 
@@ -31,22 +31,40 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/q6_he_8k_us
-.\mkf compile -kb keychron/q6_he_8k_uk
-.\mkf compile -kb keychron/q6_he_8k_jis
-.\mkf compile -kb keychron/q6_he_8k_v3
-.\mkf compile -kb keychron/q6_qnjy_he_8k_us
+.\mkf compile -kb keychron/q6_he_8k/ansi
+.\mkf compile -kb keychron/q6_he_8k/iso
+.\mkf compile -kb keychron/q6_he_8k/jis
+.\mkf compile -kb keychron/q6_he_8k/ansi_v3
+.\mkf compile -kb keychron/q6_he_8k/ansi_qnjy
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/q6_he_8k_us
-./mkf compile -kb keychron/q6_he_8k_uk
-./mkf compile -kb keychron/q6_he_8k_jis
-./mkf compile -kb keychron/q6_he_8k_v3
-./mkf compile -kb keychron/q6_qnjy_he_8k_us
+./mkf compile -kb keychron/q6_he_8k/ansi
+./mkf compile -kb keychron/q6_he_8k/iso
+./mkf compile -kb keychron/q6_he_8k/jis
+./mkf compile -kb keychron/q6_he_8k/ansi_v3
+./mkf compile -kb keychron/q6_he_8k/ansi_qnjy
 ```
+
+### Edit the keymap
+
+Each build ID selects one directory. Edit the `keymap.c` for your layout and build it with the same command above. No separate keymap selection is needed.
+
+| Layout | Keymap |
+| --- | --- |
+| US ANSI | [ansi/keymap.c](ansi/keymap.c) |
+| UK ISO | [iso/keymap.c](iso/keymap.c) |
+| Japanese JIS | [jis/keymap.c](jis/keymap.c) |
+| V3 ANSI | [ansi_v3/keymap.c](ansi_v3/keymap.c) |
+| QNJY US ANSI | [ansi_qnjy/keymap.c](ansi_qnjy/keymap.c) |
+
+- Edit `MAC_BASE`, `MAC_FN`, `WIN_BASE` or `WIN_FN` to change a layer. Keep the matrix and USB settings in the adjacent `config.h`.
+- Add callbacks such as `process_record_user()` to the same `keymap.c` for layout-specific behavior. See [hook declarations](../../user_hooks.h). Handle both press and release events. Return `false` to consume the event or `true` to continue normal processing. Avoid blocking the keyboard task.
+- Use [keyboard.c](keyboard.c) for shared behavior and encoder settings across all five configurations. Define each callback only once per build.
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Flashing with the button under the spacebar preserves those assignments. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

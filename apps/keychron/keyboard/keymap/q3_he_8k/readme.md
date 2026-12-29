@@ -18,10 +18,10 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| US ANSI | `0x1030` | 6 x 17 | [`keychron/q3_he_8k_us`](keychron_q3_he_8k_us.h) |
-| V3 ANSI | `0x1033` | 6 x 17 | [`keychron/q3_he_8k_v3`](keychron_q3_he_8k_v3.h) |
-| UK ISO | `0x1031` | 6 x 17 | [`keychron/q3_he_8k_uk`](keychron_q3_he_8k_uk.h) |
-| Japanese JIS | `0x1032` | 6 x 18 | [`keychron/q3_he_8k_jp`](keychron_q3_he_8k_jp.h) |
+| US ANSI | `0x1030` | 6 x 17 | [`keychron/q3_he_8k/ansi`](ansi/config.h) |
+| V3 ANSI | `0x1033` | 6 x 17 | [`keychron/q3_he_8k/ansi_v3`](ansi_v3/config.h) |
+| UK ISO | `0x1031` | 6 x 17 | [`keychron/q3_he_8k/iso`](iso/config.h) |
+| Japanese JIS | `0x1032` | 6 x 18 | [`keychron/q3_he_8k/jis`](jis/config.h) |
 
 ### Build
 
@@ -30,20 +30,28 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/q3_he_8k_us
-.\mkf compile -kb keychron/q3_he_8k_v3
-.\mkf compile -kb keychron/q3_he_8k_uk
-.\mkf compile -kb keychron/q3_he_8k_jp
+.\mkf compile -kb keychron/q3_he_8k/ansi
+.\mkf compile -kb keychron/q3_he_8k/ansi_v3
+.\mkf compile -kb keychron/q3_he_8k/iso
+.\mkf compile -kb keychron/q3_he_8k/jis
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/q3_he_8k_us
-./mkf compile -kb keychron/q3_he_8k_v3
-./mkf compile -kb keychron/q3_he_8k_uk
-./mkf compile -kb keychron/q3_he_8k_jp
+./mkf compile -kb keychron/q3_he_8k/ansi
+./mkf compile -kb keychron/q3_he_8k/ansi_v3
+./mkf compile -kb keychron/q3_he_8k/iso
+./mkf compile -kb keychron/q3_he_8k/jis
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [ansi/keymap.c](ansi/keymap.c), [ansi_v3/keymap.c](ansi_v3/keymap.c), [iso/keymap.c](iso/keymap.c), [jis/keymap.c](jis/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../user_hooks.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

@@ -22,6 +22,7 @@
 #include "bootloader_confirm.h"
 #include "matrix.h"
 #include "config.h"
+#include "keymap.h"
 #include "keychron_raw_hid.h"
 #include "interface.h"
 #include "log.h"
@@ -69,7 +70,6 @@ void bootloader_confirm_event(bl_state_t state)
     interface_raw_send(resp, RAW_EPSIZE);
 }
 
-extern const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS];
 static void find_esc_tab_positions(void)
 {
     memset(esc_mask, 0, sizeof(esc_mask));
