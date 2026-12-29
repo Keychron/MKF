@@ -1,3 +1,19 @@
+/* Copyright 2025 @ Keychron (https://www.keychron.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include "rgb_matrix_types.h"
 
 #include "chyt_3810.h"
@@ -75,7 +91,7 @@ void side_rgb_matrix_mode_noeeprom(uint8_t mode);
 void side_rgb_matrix_config_temp_get(void);
 void side_rgb_matrix_color_sethsv_noeeprom(uint16_t hue, uint8_t sat, uint8_t val);
 uint8_t side_rgb_matrix_get_mode(void);
-void housekeeping_task_user(void);
+void side_led_task(void);
 void side_rgb_matrix_driver_shutdown(void);
 void side_rgb_matrix_driver_exit_shutdown_suspend(void);
 uint8_t side_rgb_matrix_get_speed(void);

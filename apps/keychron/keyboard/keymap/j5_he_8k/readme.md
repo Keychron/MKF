@@ -16,7 +16,7 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| UK ISO | `0x171D` | 6 x 22 | [`keychron/j5_he_8k_uk`](keychron_J5_he_8k_uk.h) |
+| UK ISO | `0x171D` | 6 x 22 | [`keychron/j5_he_8k/iso`](iso/config.h) |
 
 ### Build
 
@@ -25,14 +25,22 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/j5_he_8k_uk
+.\mkf compile -kb keychron/j5_he_8k/iso
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/j5_he_8k_uk
+./mkf compile -kb keychron/j5_he_8k/iso
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [iso/keymap.c](iso/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../mkf_user.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

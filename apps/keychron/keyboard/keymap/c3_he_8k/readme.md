@@ -1,11 +1,11 @@
 # Keychron C3 HE 8K
 
-The Keychron C3 HE 8K is a magnetic keyboard. This configuration supports the Japanese JIS layout.
+The Keychron C3 HE 8K is a magnetic keyboard. Choose the ANSI or Japanese JIS configuration for your keyboard.
 
 [Build and flash MKF](#option-a-build-and-flash-firmware) or [customize settings in Keychron Launcher](#option-b-use-keychron-launcher).
 
 * Keyboard maintainer: [Keychron](https://github.com/Keychron)
-* Hardware supported: Keychron C3 HE 8K (USB VID `0x3434`)
+* Hardware supported: Keychron C3 HE 8K
 * Hardware availability:
 
 ## Option A: Build and flash firmware
@@ -14,25 +14,36 @@ The Keychron C3 HE 8K is a magnetic keyboard. This configuration supports the Ja
 
 Each build ID links to its configuration header. Matrix dimensions are rows by columns.
 
-| Variant | USB PID | Matrix | Build ID |
-| --- | --- | --- | --- |
-| Japanese JIS | `0x1535` | 6 x 18 | [`keychron/c3_he_8k_jis`](keychron_c3_he_8k_jis.h) |
+| Variant | USB VID | USB PID | Matrix | Build ID |
+| --- | --- | --- | --- | --- |
+| ANSI | `0x362D` | `0x1714` | 6 x 16 | [`keychron/c3_he_8k/ansi`](ansi/config.h) |
+| Japanese JIS | `0x3434` | `0x1535` | 6 x 18 | [`keychron/c3_he_8k/jis`](jis/config.h) |
 
 ### Build
 
-[Set up your build environment](../../../../../BUILD.md), then open a terminal in the repository root. Run the command for your platform.
+[Set up your build environment](../../../../../BUILD.md), then open a terminal in the repository root. Run only the command for your variant.
 
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/c3_he_8k_jis
+.\mkf compile -kb keychron/c3_he_8k/ansi
+.\mkf compile -kb keychron/c3_he_8k/jis
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/c3_he_8k_jis
+./mkf compile -kb keychron/c3_he_8k/ansi
+./mkf compile -kb keychron/c3_he_8k/jis
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [ansi/keymap.c](ansi/keymap.c) or [jis/keymap.c](jis/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../mkf_user.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

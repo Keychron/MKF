@@ -43,14 +43,14 @@ jobs:
         shell: bash
         run: |
           ./mkf list-keyboards > "$RUNNER_TEMP/models.txt"
-          grep -Fx keychron/ex99_he_8k "$RUNNER_TEMP/models.txt"
-          ./mkf compile -kb keychron/ex99_he_8k
+          grep -Fx keychron/ex99_he_8k/ansi "$RUNNER_TEMP/models.txt"
+          ./mkf compile -kb keychron/ex99_he_8k/ansi
           name=$(cat build/generated/app-name.txt)
-          [[ "$name" =~ ^keychron_ex99_he_8k_045C_v[0-9a-f]{1,2}\.[0-9a-f]\.[0-9a-f]$ ]]
+          [[ "$name" =~ ^keychron_ex99_he_8k_ansi_045C_v[0-9a-f]{1,2}\.[0-9a-f]\.[0-9a-f]$ ]]
           for ext in bin elf map asm; do
             test -s "build/output/$name.$ext"
           done
           unset GNURISCV_TOOLCHAIN_PATH
-          ./mkf compile -kb keychron/ex99_he_8k
+          ./mkf compile -kb keychron/ex99_he_8k/ansi
           test "$(cat build/generated/app-name.txt)" = "$name"
           test -s "build/output/$name.bin"

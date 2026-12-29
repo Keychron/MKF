@@ -21,6 +21,7 @@
 #include "keycode_config.h"
 #include "process_space_cadet.h"
 #include "process_tri_layer.h"
+#include "mkf_user.h"
 #include "process_grave_esc.h"
 #include "hpm_romapi.h"
 #include "rgb_matrix.h"
@@ -493,7 +494,7 @@ void action_exec(keyevent_t event)
         bool do_action = false;
 
         /* Repeat, latch and macro interruption also apply to mouse buttons. */
-        if (!pre_process_record_kb(code, &record)) {
+        if (!pre_process_record_kb(code, &record) || !process_record_user(code, &record)) {
             if (is_oneshot_layer_active() && event.pressed) {
                 clear_oneshot_layer_state(ONESHOT_OTHER_KEY_PRESSED);
             }
@@ -736,6 +737,7 @@ void action_exec(keyevent_t event)
                     break;
             }
         }
+        post_process_record_user(code, &record);
     }
 }
 

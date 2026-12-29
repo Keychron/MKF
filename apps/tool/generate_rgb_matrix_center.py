@@ -14,8 +14,8 @@ KEYBOARD_INCLUDES = re.compile(
 def list_keyboards(config: Path) -> List[str]:
     config_text = config.read_text(encoding="utf-8", errors="ignore")
     return sorted(
-        project.lower().replace("_", "/", 1)
-        for project, header in KEYBOARD_INCLUDES.findall(config_text)
+        "keychron/" + Path(header).parent.as_posix()
+        for _, header in KEYBOARD_INCLUDES.findall(config_text)
         if (config.parent / header).is_file()
     )
 

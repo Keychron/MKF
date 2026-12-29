@@ -2,8 +2,6 @@
 
 Run `./mkf` on Linux, WSL and macOS or `.\mkf` in Windows PowerShell 5.1 or PowerShell 7 on Windows. PowerShell resolves `.\mkf` to `.\mkf.ps1`. Both scripts build firmware for the keyboard ID you select.
 
-**Upgrading an existing checkout** — Both scripts now write firmware to `build/output/<keyboard>_<PID>_v<version>.bin`. An old `demo.bin` or images for previous builds may still be present. Use the path printed by the latest successful build. If you relied on a cached compiler path, set `GNURISCV_TOOLCHAIN_PATH` again for the first build.
-
 | Host | Steps |
 | --- | --- |
 | Linux, WSL or macOS | [Choose a toolchain](#2-choose-a-toolchain), [set up and build](#3-linux-wsl-and-macos), then [verify](#verify-the-build). |
@@ -81,13 +79,13 @@ In each new shell, run `. .venv/bin/activate` to reactivate the virtual environm
 
 ```sh
 ./mkf list-keyboards
-./mkf compile -kb keychron/q6_he_8k_us
+./mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
-Listing keyboard IDs requires only Python 3. When the build starts, check the path on the `Compiler` line. The example writes the application image to `build/output/keychron_q6_he_8k_us_1060_v1.1.0.bin`. If the script lacks execute permission, invoke it with `sh ./mkf`.
+Listing keyboard IDs requires only Python 3. When the build starts, check the path on the `Compiler` line. The example writes the application image to `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`. If the script lacks execute permission, invoke it with `sh ./mkf`.
 
-- To switch keyboards, pass any ID from the list to `-kb`, for example `keychron/q3_he_8k_v3`. The build selects the key travel curve for that model.
-- For a clean build, run `./mkf compile -c -kb keychron/q6_he_8k_us`. The `-c` option removes build outputs and keeps a valid configuration.
+- To switch keyboards, pass any ID from the list to `-kb`, for example `keychron/q3_he_8k/ansi_v3`. The build selects the key travel curve for that model.
+- For a clean build, run `./mkf compile -c -kb keychron/q6_he_8k/ansi`. The `-c` option removes build outputs and keeps a valid configuration.
 - To switch toolchains, update `GNURISCV_TOOLCHAIN_PATH` and repeat the build command. The script runs `cmake --fresh` when the project, build directory, SDK or toolchain path changes. Otherwise, it builds incrementally.
 - The script defaults to `./hpm_sdk`. Set `HPM_SDK_BASE` to override it. For the toolchain, the script checks `GNURISCV_TOOLCHAIN_PATH`, then the build cache, then `PATH`.
 - The SDK uses `riscv32-unknown-elf` by default. For xPack the script passes `-DCUSTOM_TARGET_TRIPLET=riscv-none-elf`.
@@ -105,7 +103,7 @@ Run these commands from the repository root. Replace the example path with the d
 ```powershell
 $env:GNURISCV_TOOLCHAIN_PATH = 'C:\tools\xpack-riscv-none-elf-gcc-15.2.0-1'
 .\mkf list-keyboards
-.\mkf compile -kb keychron/q6_he_8k_us
+.\mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
 Listing models requires only Python. The first compile creates `.venv` and installs Ninja and the SDK Python dependencies with pip if missing. This may require network access. The script checks the pinned revision and builds directly with `hpm_sdk/`. If you previously set `HPM_SDK_BASE` manually, update it to the SDK in this checkout.
@@ -117,7 +115,7 @@ Skip this section if the script runs. Review the script first and follow your or
 **For one build**, run the following command. Use `pwsh.exe` for PowerShell 7.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\mkf.ps1 compile -kb keychron/q6_he_8k_us
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\mkf.ps1 compile -kb keychron/q6_he_8k/ansi
 ```
 
 **For repeated builds**, you can set `RemoteSigned` once for your Windows account. This setting persists across sessions and applies to other scripts you run as well.
@@ -140,7 +138,7 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Undefined
 Run just the compile command in a new session. The script checks `GNURISCV_TOOLCHAIN_PATH`, then the cached toolchain, then PATH. Set the variable again when changing compilers or after deleting the cache if GCC is absent from PATH. Python and Ninja are selected by full path. No virtual environment activation is required.
 
 ```powershell
-.\mkf compile -kb keychron/q6_he_8k_us
+.\mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
 Add `-c` after `compile` for a clean rebuild. The script refreshes incomplete or mismatched CMake caches, stops on configuration errors and prints the firmware path after a successful build. Continue to [verify the build](#verify-the-build).
@@ -163,28 +161,32 @@ On Linux, WSL or macOS, complete the shell setup in section 3, then run `pythonE
 
 **For xPack, keep `-DCUSTOM_TARGET_TRIPLET=riscv-none-elf`. For HPMicro, omit that option.** When switching to the new board name (`keychron_keyboard`), changing the SDK or changing toolchains, add `--fresh` immediately after `cmake` in the configure command.
 
-Replace `keychron/q6_he_8k_us` with your keyboard ID. Run the build command only after configuration succeeds.
+Replace `keychron/q6_he_8k/ansi` with your keyboard ID. Run the build command only after configuration succeeds.
 
 ```text
-cmake "-Dpython_exec:FILEPATH=$pythonExe" "-DCMAKE_MAKE_PROGRAM:FILEPATH=$ninjaExe" -S apps -B build -G Ninja -DBOARD=keychron_keyboard -DCMAKE_BUILD_TYPE=flash_xip -DCUSTOM_TARGET_TRIPLET=riscv-none-elf -DRV_ARCH=rv32imac_zicsr_zifencei -DKEYBOARD=keychron/q6_he_8k_us -DANALOG_TRAVEL_VARIANT=auto
+cmake "-Dpython_exec:FILEPATH=$pythonExe" "-DCMAKE_MAKE_PROGRAM:FILEPATH=$ninjaExe" -S apps -B build -G Ninja -DBOARD=keychron_keyboard -DCMAKE_BUILD_TYPE=flash_xip -DCUSTOM_TARGET_TRIPLET=riscv-none-elf -DRV_ARCH=rv32imac_zicsr_zifencei -DKEYBOARD=keychron/q6_he_8k/ansi -DANALOG_TRAVEL_VARIANT=auto
 cmake --build build --parallel
 ```
 
 ### Keyboard models and key travel curves
 
-Browse the [keyboard directory](apps/keychron/keyboard/keymap/) to find the build ID and USB PID for each variant. Each product folder contains a shared `readme.md` and a configuration header for each supported layout or version. For example, the [Q6 HE 8K folder](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) covers US, UK, JIS, V3 and QNJY builds.
+Browse the [keyboard directory](apps/keychron/keyboard/keymap/) to find the build ID and USB PID for each variant. Each product folder contains a shared `readme.md`, `keyboard.c` and `keyboard.h`. Each layout or version has its own `config.h` and `keymap.c`. For example, the [Q6 HE 8K folder](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) covers US, UK, JIS, V3 and QNJY builds.
 
-- Set `-DKEYBOARD=` to a model defined in [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h). For example, `keychron/q3_he_8k_v3` selects `KEYCHRON_Q3_HE_8K_V3`. Omitting the option reuses the cached model. On the first configuration without a selection, or if you pass an empty value, the build uses the header's default model.
+- Set `-DKEYBOARD=` to a model defined in [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h). For example, `keychron/q3_he_8k/ansi_v3` selects `KEYCHRON_Q3_HE_8K_ANSI_V3`. Omitting the option reuses the cached model. On the first configuration without a selection, or if you pass an empty value, the build uses the header's default model.
 - `-DANALOG_TRAVEL_VARIANT=auto` selects a [key travel curve](apps/keychron/analog_matrix/analog_travel.c) for the model. If you previously set a fixed curve, restore `auto` when changing keyboards.
 - When you edit the LED coordinates in the selected model header, the next Ninja build triggers CMake to regenerate `generated/rgb_matrix_center.h`.
+
+Select the layout with the final part of the build ID, such as `keychron/q6_he_8k/ansi` or `keychron/q6_he_8k/iso`. [Edit the corresponding keymap](apps/keychron/keyboard/keymap/q6_he_8k/readme.md#edit-the-keymap) and use the same build command after making changes.
 
 ### Verify the build
 
 Check the `Keyboard configuration` and `Firmware image` lines during configuration. Both scripts and the CMake commands above write `.bin`, `.elf`, `.map` and `.asm` files with the same base name to `build/output/`.
 
-For example, `keychron/q6_he_8k_us` with `KB_PRODUCT_ID` set to `0x1060` and `KB_DEVICE_VER` set to `0x0110` produces `keychron_q6_he_8k_us_1060_v1.1.0.bin`. The keyboard ID uses an underscore in place of the slash. The USB PID uses four uppercase hexadecimal digits, and the version follows the keyboard's HID reporting format.
+For example, `keychron/q6_he_8k/ansi` with `KB_PRODUCT_ID` set to `0x1060` and `KB_DEVICE_VER` set to `0x0110` produces `keychron_q6_he_8k_ansi_1060_v1.1.0.bin`. The keyboard ID uses underscores in place of slashes. The USB PID uses four uppercase hexadecimal digits, and the version follows the keyboard's HID reporting format.
 
 The scripts read the base name from `build/generated/app-name.txt` and check that the corresponding image exists and is nonempty before printing its path and size. For a manual build, check the file after CMake succeeds. An incremental build with no changes can reuse the previous file.
+
+Images for different keyboard IDs can coexist in `build/output/`. If you rebuild with the same keyboard ID, PID and version, the new image replaces the previous one. Save a copy first if you need both. When flashing, use the path printed by the latest successful build.
 
 | Shell | Check the firmware |
 | --- | --- |
@@ -193,7 +195,7 @@ The scripts read the base name from `build/generated/app-name.txt` and check tha
 
 ## 6. Flash the firmware
 
-If your keyboard is still running the original Keychron firmware, look up its USB product ID (PID) in your operating system's USB device information before entering BOOT mode. Compare the factory PID with the four hexadecimal digits immediately before `_v` in the generated filename. For example, USB PID `0x1060` corresponds to `1060` in `keychron_q6_he_8k_us_1060_v1.1.0.bin`.
+If your keyboard is still running the original Keychron firmware, look up its USB product ID (PID) in your operating system's USB device information before entering BOOT mode. Compare the factory PID with the four hexadecimal digits immediately before `_v` in the generated filename. For example, USB PID `0x1060` corresponds to `1060` in `keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
 
 An unexpected PID mismatch may mean you selected the wrong build configuration. Recheck your selection before flashing. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
 
@@ -206,16 +208,13 @@ An unexpected PID mismatch may mean you selected the wrong build configuration. 
 
 Once the keyboard is in BOOT mode, open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file. No conversion is required.
 
-The example commands reuse the same output directory across models. Save a separate copy before building another model if you need both files.
-
 ## 7. Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| `could not find CMAKE_PROJECT_NAME in Cache` or missing Ninja | A previous configuration failed. Run `.\mkf compile -kb keychron/q6_he_8k_us` with your model ID. If configuration fails again, check the first error above the build message. |
+| `could not find CMAKE_PROJECT_NAME in Cache` or missing Ninja | A previous configuration failed. Run `.\mkf compile -kb keychron/q6_he_8k/ansi` with your model ID. If configuration fails again, check the first error above the build message. |
 | Missing SDK or USB interfaces | Follow [the SDK check](#1-get-the-source). If using CMake directly, set `HPM_SDK_BASE` to the current checkout's `hpm_sdk` directory and configure with `--fresh`. |
 | GCC or another tool is missing | Check that `gcc`, `g++`, `ar`, `ranlib`, `objcopy` and `objdump` share the same prefix in the toolchain's `bin` directory. Set `GNURISCV_TOOLCHAIN_PATH` explicitly and unset `HPM_SDK_TOOLCHAIN_VARIANT` when switching toolchains. |
-| Python cannot import `yaml` or `jinja2` | Activate the virtual environment and reinstall the SDK dependencies. If CMake selects another interpreter, add `-Dpython_exec:FILEPATH=<path-to-venv-python>` to the configure command. |
+| Python cannot import `yaml` | Activate the virtual environment and reinstall the SDK dependencies. If CMake selects another interpreter, add `-Dpython_exec:FILEPATH=<path-to-venv-python>` to the configure command. |
 | CMake reports a cache mismatch after a move | The script refreshes the cache automatically. When invoking CMake directly, use `--fresh` or choose a new directory with `-B`. Reset the environment variables and recreate the virtual environment after moving the workspace. |
 | The linker cannot resolve a path with spaces | Choose a workspace path without spaces or use the Windows script in section 4. |
-| OpenOCD cannot be found | This message can appear when generating debug projects. Command-line builds do not require OpenOCD. |

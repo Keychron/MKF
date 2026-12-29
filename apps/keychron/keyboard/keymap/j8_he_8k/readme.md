@@ -18,9 +18,9 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| UK ISO | `0x0418` | 6 x 16 | [`keychron/j8_he_8k_uk`](keychron_j8_he_8k_uk.h) |
-| QNXJ | `0x0489` | 6 x 16 | [`keychron/j8_he_8k_qnxj`](keychron_j8_he_8k_qnxj.h) |
-| JY | `0x048A` | 6 x 16 | [`keychron/j8_he_8k_jy`](keychron_j8_he_8k_jy.h) |
+| UK ISO | `0x0418` | 6 x 16 | [`keychron/j8_he_8k/iso`](iso/config.h) |
+| QNXJ | `0x0489` | 6 x 16 | [`keychron/j8_he_8k/ansi_qnxj`](ansi_qnxj/config.h) |
+| JY | `0x048A` | 6 x 16 | [`keychron/j8_he_8k/ansi_jy`](ansi_jy/config.h) |
 
 ### Build
 
@@ -29,18 +29,26 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/j8_he_8k_uk
-.\mkf compile -kb keychron/j8_he_8k_qnxj
-.\mkf compile -kb keychron/j8_he_8k_jy
+.\mkf compile -kb keychron/j8_he_8k/iso
+.\mkf compile -kb keychron/j8_he_8k/ansi_qnxj
+.\mkf compile -kb keychron/j8_he_8k/ansi_jy
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/j8_he_8k_uk
-./mkf compile -kb keychron/j8_he_8k_qnxj
-./mkf compile -kb keychron/j8_he_8k_jy
+./mkf compile -kb keychron/j8_he_8k/iso
+./mkf compile -kb keychron/j8_he_8k/ansi_qnxj
+./mkf compile -kb keychron/j8_he_8k/ansi_jy
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [iso/keymap.c](iso/keymap.c), [ansi_qnxj/keymap.c](ansi_qnxj/keymap.c), [ansi_jy/keymap.c](ansi_jy/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../mkf_user.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

@@ -15,6 +15,7 @@
 #include "raw_config.h"
 #include "interface.h"
 #include "keychron_tap_dance.h"
+#include "mkf_user.h"
 
 bool debug_action_layer_print = false;
 #ifdef KC_OSSW_ENABLE
@@ -116,6 +117,7 @@ layer_state_t layer_state = 0;
  */
 void layer_state_set(layer_state_t state)
 {
+    state = layer_state_set_user(state);
     if (debug_action_layer_print) {
         LOG_RF("layer_state: 0x%08x(%u) to 0x%08x(%u)\r\n", layer_state, get_highest_layer(layer_state), state,
                get_highest_layer(state));

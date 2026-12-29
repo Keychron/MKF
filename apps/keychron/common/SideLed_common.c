@@ -1,4 +1,4 @@
-/* Copyright 2022 @ Keychron (https://www.keychron.com)
+/* Copyright 2025 @ Keychron (https://www.keychron.com)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -7,12 +7,13 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+
 #include "SideLed_common.h"
 #include "hpm_gpio_drv.h"
 #include "hall_driver.h"
@@ -951,7 +952,7 @@ void side_rgb_matrix_mode_Task(void)
 #endif /* !SIDE_LED_USE_RGB_MATRIX */
 }
 
-void housekeeping_task_user(void)
+void side_led_task(void)
 {
 #ifdef SIDE_LED_VDD
     bool locked = side_rgb_state_lock();

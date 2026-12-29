@@ -17,8 +17,8 @@ git submodule status
 ## Build and update
 
 1. Follow the [Linux, WSL and macOS setup](BUILD.md#3-linux-wsl-and-macos) or [Windows PowerShell setup](BUILD.md#4-native-windows-powershell). Run commands from the repository root.
-2. List keyboard IDs and build the firmware for your model and layout. The examples below use the Keychron Q6 HE 8K with the US ANSI layout (`keychron/q6_he_8k_us`).
-3. [Verify the build](BUILD.md#verify-the-build). Check the keyboard configuration and the `.bin` path printed by the build script, for example `build/output/keychron_q6_he_8k_us_1060_v1.1.0.bin`.
+2. List keyboard IDs and build the firmware for your model and layout. The examples below use the Keychron Q6 HE 8K with the US ANSI layout (`keychron/q6_he_8k/ansi`).
+3. [Verify the build](BUILD.md#verify-the-build). Check the keyboard configuration and the `.bin` path printed by the build script, for example `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
 4. [Flash the firmware](BUILD.md#6-flash-the-firmware). Open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file.
 
 Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved keyboard settings. To keep them, use the **physical button under the spacebar** instead.
@@ -29,15 +29,30 @@ Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved 
 
 ```powershell
 .\mkf list-keyboards
-.\mkf compile -kb keychron/q6_he_8k_us
+.\mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
 ./mkf list-keyboards
-./mkf compile -kb keychron/q6_he_8k_us
+./mkf compile -kb keychron/q6_he_8k/ansi
 ```
+
+## Customize your keyboard
+
+Find your model in the [keyboard directory](apps/keychron/keyboard/keymap/) and choose the layout that matches your keyboard. For example, the [Q6 HE 8K](apps/keychron/keyboard/keymap/q6_he_8k/readme.md#edit-the-keymap) uses the following files for US ANSI.
+
+| File | What to edit |
+| --- | --- |
+| [ansi/keymap.c](apps/keychron/keyboard/keymap/q6_he_8k/ansi/keymap.c) | Key assignments and behavior specific to this layout |
+| [ansi/config.h](apps/keychron/keyboard/keymap/q6_he_8k/ansi/config.h) | Hardware settings, USB identifiers and matrix mapping |
+| [keyboard.c](apps/keychron/keyboard/keymap/q6_he_8k/keyboard.c) | Encoder settings and behavior shared across layouts |
+| [keyboard.h](apps/keychron/keyboard/keymap/q6_he_8k/keyboard.h) | Declarations shared across layouts |
+
+To handle key presses and releases, implement `process_record_user()` in either `keymap.c` or `keyboard.c`. Define each [hook](apps/keychron/keyboard/mkf_user.h) only once per build. Rebuild with the same keyboard ID after editing.
+
+Key assignments saved in Launcher take precedence over the defaults in `keymap.c`. Back up your settings before using Esc to restore the compiled defaults.
 
 ## Source layout
 

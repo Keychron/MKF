@@ -18,11 +18,11 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| US ANSI | `0x1010` | 6 x 16 | [`keychron/q1_he_8k_us`](keychron_q1_he_8k_us.h) |
-| V2 ANSI | `0x1016` | 6 x 16 | [`keychron/q1_he_8k_v2`](keychron_q1_he_8k_v2.h) |
-| UK ISO | `0x1011` | 6 x 16 | [`keychron/q1_he_8k_uk`](keychron_q1_he_8k_uk.h) |
-| Japanese JIS | `0x1012` | 6 x 16 | [`keychron/q1_he_8k_jis`](keychron_q1_he_8k_jis.h) |
-| Brazilian ABNT2 | `0x1013` | 6 x 16 | [`keychron/q1_he_8k_abnt2`](keychron_q1_he_8k_abnt2.h) |
+| US ANSI | `0x1010` | 6 x 16 | [`keychron/q1_he_8k/ansi`](ansi/config.h) |
+| V2 ANSI | `0x1016` | 6 x 16 | [`keychron/q1_he_8k/ansi_v2`](ansi_v2/config.h) |
+| UK ISO | `0x1011` | 6 x 16 | [`keychron/q1_he_8k/iso`](iso/config.h) |
+| Japanese JIS | `0x1012` | 6 x 16 | [`keychron/q1_he_8k/jis`](jis/config.h) |
+| Brazilian ABNT2 | `0x1013` | 6 x 16 | [`keychron/q1_he_8k/abnt2`](abnt2/config.h) |
 
 ### Build
 
@@ -31,22 +31,30 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/q1_he_8k_us
-.\mkf compile -kb keychron/q1_he_8k_v2
-.\mkf compile -kb keychron/q1_he_8k_uk
-.\mkf compile -kb keychron/q1_he_8k_jis
-.\mkf compile -kb keychron/q1_he_8k_abnt2
+.\mkf compile -kb keychron/q1_he_8k/ansi
+.\mkf compile -kb keychron/q1_he_8k/ansi_v2
+.\mkf compile -kb keychron/q1_he_8k/iso
+.\mkf compile -kb keychron/q1_he_8k/jis
+.\mkf compile -kb keychron/q1_he_8k/abnt2
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/q1_he_8k_us
-./mkf compile -kb keychron/q1_he_8k_v2
-./mkf compile -kb keychron/q1_he_8k_uk
-./mkf compile -kb keychron/q1_he_8k_jis
-./mkf compile -kb keychron/q1_he_8k_abnt2
+./mkf compile -kb keychron/q1_he_8k/ansi
+./mkf compile -kb keychron/q1_he_8k/ansi_v2
+./mkf compile -kb keychron/q1_he_8k/iso
+./mkf compile -kb keychron/q1_he_8k/jis
+./mkf compile -kb keychron/q1_he_8k/abnt2
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [ansi/keymap.c](ansi/keymap.c), [ansi_v2/keymap.c](ansi_v2/keymap.c), [iso/keymap.c](iso/keymap.c), [jis/keymap.c](jis/keymap.c), [abnt2/keymap.c](abnt2/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../mkf_user.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 

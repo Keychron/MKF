@@ -14,13 +14,11 @@ set(CONFIG_USB_DEVICE_HID 1)
 
 # set(CONFIG_HPM_MATH 1)
 # set(CONFIG_HPM_MATH_DSP 1)
-# set(SES_TOOLCHAIN_VARIANT "Andes")
 # set(RV_ARCH "rv32imafc")
 # set(RV_ABI "ilp32f")
-# set(HPM_MATH_DSP_SES_LIB "libdspf")
 
 include(cmake/keyboard_sdk.cmake)
-set(KEYBOARD "" CACHE STRING "Keyboard model, for example keychron/q3_he_8k_v3")
+set(KEYBOARD "" CACHE STRING "Keyboard model, for example keychron/q3_he_8k/ansi_v3")
 string(REPLACE "/" "_" keyboard_project "${KEYBOARD}")
 string(TOUPPER "${keyboard_project}" keyboard_project)
 set(rgb_config "${CMAKE_CURRENT_SOURCE_DIR}/keychron/keyboard/keymap/keychron_config.h")
@@ -63,23 +61,23 @@ add_subdirectory(../middleware "${CMAKE_CURRENT_BINARY_DIR}/app_middleware")
 if(NOT keyboard_project STREQUAL "")
     sdk_compile_definitions(KEYCHRON_CONFIG_FROM_BUILD "${keyboard_project}")
 endif()
-get_filename_component(keyboard_header_name "${rgb_keyboard_header}" NAME)
+file(RELATIVE_PATH keyboard_header_name "${CMAKE_CURRENT_SOURCE_DIR}/keychron/keyboard/keymap" "${rgb_keyboard_header}")
 message(STATUS "Keyboard configuration: ${keyboard_header_name}")
 
 set(ANALOG_TRAVEL_VARIANT "auto" CACHE STRING "Analog travel curve profile or auto")
 if(ANALOG_TRAVEL_VARIANT STREQUAL "auto")
     # Keep the existing profile selection for 3.4 V models.
     set(hall_3p4v_keyboards
-        keychron_q1_he_8k_v2.h
-        keychron_q2_he_8k_v2.h
-        keychron_q3_he_8k_v3.h
-        keychron_q5_he_8k_v3.h
-        keychron_q6_he_8k_v3.h
-        keychron_q18_he_8k.h
+        q1_he_8k/ansi_v2/config.h
+        q2_he_8k/ansi_v2/config.h
+        q3_he_8k/ansi_v3/config.h
+        q5_he_8k/ansi_v3/config.h
+        q6_he_8k/ansi_v3/config.h
+        q18_he_8k/ansi/config.h
     )
     set(hall_3p4v_35sw_keyboards
-        keychron_carbon_75_he_8k.h
-        keychron_Z2-60_he_8k.h
+        carbon75_he_8k/ansi/config.h
+        z2_60_he_8k/ansi/config.h
     )
     if(keyboard_header_name IN_LIST hall_3p4v_keyboards)
         set(ANALOG_TRAVEL_VARIANT "6sw_hall3p4v")
@@ -111,6 +109,12 @@ sdk_app_src(keychron/keyboard/keyboard_common.c)
 
 sdk_inc(keychron/keyboard/keymap)
 sdk_app_src(keychron/keyboard/keymap/led_map.c)
+
+get_filename_component(layout_dir "${rgb_keyboard_header}" DIRECTORY)
+get_filename_component(model_dir "${layout_dir}" DIRECTORY)
+sdk_app_src(keychron/keyboard/mkf_user.c)
+sdk_app_src("${model_dir}/keyboard.c")
+sdk_app_src("${layout_dir}/keymap.c")
 
 sdk_inc(keychron/common)
 sdk_app_src(keychron/common/factory_test.c)
@@ -323,15 +327,3 @@ sdk_app_src(services/via_extensions/via_extensions.c)
 # temp
 sdk_inc(temp/inc)
 sdk_app_src(temp/src/main.c)
-
-execute_process(
-    COMMAND "${PYTHON_EXECUTABLE}" -c "import jinja2"
-    RESULT_VARIABLE SES_JINJA2_RESULT
-    OUTPUT_QUIET
-    ERROR_QUIET
-)
-if(SES_JINJA2_RESULT EQUAL 0)
-    generate_ses_project()
-else()
-    message(STATUS "Segger project generation skipped: Python module jinja2 is not installed")
-endif()

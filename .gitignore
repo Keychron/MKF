@@ -73,7 +73,6 @@ cmake_intro.rst
 *_sec_core_img
 *_sec_core_img_release
 
-segger_embedded_studio
 *.pyc
 sec_core_img.c
 *.o

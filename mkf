@@ -9,7 +9,7 @@ show_usage() {
     printf '\n  -c  Clean build outputs before compiling.\n'
     printf '\nSet GNURISCV_TOOLCHAIN_PATH to the HPMicro or xPack root containing bin/.\n'
     printf 'Without a configured root, the script checks the cache and then PATH.\n'
-    printf '\nExample:\n  %s compile -c -kb keychron/q6_he_8k_us\n' "$0"
+    printf '\nExample:\n  %s compile -c -kb keychron/q6_he_8k/ansi\n' "$0"
 }
 
 usage_error() {

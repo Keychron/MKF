@@ -18,7 +18,7 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 | Variant | USB PID | Matrix | Build ID |
 | --- | --- | --- | --- |
-| V3 ANSI | `0x1053` | 6 x 20 | [`keychron/q5_he_8k_v3`](keychron_q5_he_8k_v3.h) |
+| V3 ANSI | `0x1053` | 6 x 20 | [`keychron/q5_he_8k/ansi_v3`](ansi_v3/config.h) |
 
 ### Build
 
@@ -27,14 +27,22 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 **Windows PowerShell**
 
 ```powershell
-.\mkf compile -kb keychron/q5_he_8k_v3
+.\mkf compile -kb keychron/q5_he_8k/ansi_v3
 ```
 
 **Linux, WSL and macOS**
 
 ```sh
-./mkf compile -kb keychron/q5_he_8k_v3
+./mkf compile -kb keychron/q5_he_8k/ansi_v3
 ```
+
+### Edit the keymap
+
+Edit the keymap for your build ID in [ansi_v3/keymap.c](ansi_v3/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
+
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../mkf_user.h).
+
+Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 
 ### Flash
 
