@@ -21,7 +21,7 @@ git submodule status
 3. [Verify the build](BUILD.md#verify-the-build). Check the keyboard configuration and the `.bin` path printed by the build script, for example `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
 4. [Flash the firmware](BUILD.md#6-flash-the-firmware). Open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file.
 
-Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved keyboard settings. To keep them, use the **physical button under the spacebar** instead.
+Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved keyboard settings. The **physical button under the spacebar** enters BOOT mode without erasing settings. New firmware can still reset settings on startup. Back up your settings before flashing.
 
 **Before flashing**, compare the USB product ID (PID) in the generated filename (`1060` in this example) with the PID reported by the original Keychron firmware. If they differ unexpectedly, recheck your build configuration. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
 
@@ -52,7 +52,17 @@ Find your model in the [keyboard directory](apps/keychron/keyboard/keymap/) and 
 
 To handle key presses and releases, implement `process_record_user()` in either `keymap.c` or `keyboard.c`. Define each [hook](apps/keychron/keyboard/user_hooks.h) only once per build. Rebuild with the same keyboard ID after editing.
 
-Key assignments saved in Launcher take precedence over the defaults in `keymap.c`. Back up your settings before using Esc to restore the compiled defaults.
+For example, add this hook to the selected layout's `keymap.c` to ignore Caps Lock presses and releases. Return `true` for other keys so normal processing continues.
+
+```c
+bool process_record_user(uint16_t keycode, keyrecord_t *record)
+{
+    (void)record;
+    return keycode != KC_CAPS_LOCK;
+}
+```
+
+Saved Launcher assignments override the defaults in `keymap.c` while the firmware considers them valid. If the build date of `via.c` changes, the firmware resets key assignments and layout options on startup. To apply new defaults when saved assignments still take precedence, [reset the keyboard](BUILD.md#reset-or-recover-the-keyboard).
 
 ## Source layout
 

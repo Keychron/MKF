@@ -201,12 +201,21 @@ An unexpected PID mismatch may mean you selected the wrong build configuration. 
 
 ### Entering BOOT mode
 
+Back up your settings before flashing. Both methods below start the bootloader. What happens on the next startup also depends on the firmware you flash.
+
+Saved Launcher assignments override the defaults in `keymap.c` while the firmware considers them valid. MKF compares the stored date with the date when `via.c` was compiled. A mismatch resets key assignments, encoder mappings and layout options to the compiled defaults, even if you used the physical button.
+
 - **Esc key** — Disconnect the USB cable, hold down **Esc**, and reconnect the cable. Entering BOOT mode this way **clears all saved keyboard settings**.
-- **Physical button under the spacebar** — Disconnect the USB cable and remove the spacebar keycap. Hold down the physical button under the spacebar and reconnect the cable. Entering BOOT mode this way **preserves all saved keyboard settings**.
+- **Physical button under the spacebar** — Disconnect the USB cable and remove the spacebar keycap. Hold down the physical button under the spacebar and reconnect the cable. Entering BOOT mode this way does not erase saved settings.
 
 ### Updating the firmware
 
 Once the keyboard is in BOOT mode, open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file. No conversion is required.
+
+### Reset or recover the keyboard
+
+- **To restore the current firmware's defaults**, hold **Fn + J + Z** together for more than three seconds in normal mode with no other keys pressed. This clears custom settings. It does not reinstall the original firmware. The shortcut requires a working firmware and keymap that support it.
+- **If the keyboard stops responding after a flash**, disconnect USB, then use the [physical button under the spacebar](#entering-boot-mode) to re-enter BOOT mode. In Keychron MKF updater, flash a known working `.bin` for your keyboard and layout. Use the factory PID you recorded before flashing to check the file. If the updater cannot detect the keyboard, contact Keychron support.
 
 ## 7. Troubleshooting
 

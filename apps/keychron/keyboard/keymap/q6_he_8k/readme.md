@@ -64,14 +64,14 @@ Each build ID selects one directory. Edit the `keymap.c` for your layout and bui
 - Add callbacks such as `process_record_user()` to the same `keymap.c` for layout-specific behavior. See [hook declarations](../../user_hooks.h). Handle both press and release events. Return `false` to consume the event or `true` to continue normal processing. Avoid blocking the keyboard task.
 - Use [keyboard.c](keyboard.c) for shared behavior and encoder settings across all five configurations. Define each callback only once per build.
 
-Launcher assignments saved in EEPROM take precedence over compiled keymaps. Flashing with the button under the spacebar preserves those assignments. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
+Saved Launcher assignments override the defaults in `keymap.c` while the firmware considers them valid. A change in the build date of `via.c` resets key assignments and layout options on startup. [Back up your settings before flashing](../../../../../BUILD.md#entering-boot-mode).
 
 ### Flash
 
 1. [Verify the build](../../../../../BUILD.md#verify-the-build) and locate the `.bin` file printed by the build script. Compare its PID with the factory PID before flashing. If you deliberately changed the PID, you can ignore that difference.
 2. Choose how to enter [BOOT mode](../../../../../BUILD.md#entering-boot-mode).
    - **Esc key** — Disconnect the USB cable, hold down **Esc**, and reconnect the cable. Entering BOOT mode this way **clears all saved keyboard settings**.
-   - **Physical button under the spacebar** — Disconnect the USB cable and remove the spacebar keycap. Hold down the physical button under the spacebar and reconnect the cable. Entering BOOT mode this way **preserves all saved keyboard settings**.
+   - **Physical button under the spacebar** — Disconnect the USB cable and remove the spacebar keycap. Hold down the physical button under the spacebar and reconnect the cable. Entering BOOT mode this way does not erase saved settings.
 3. Open [Keychron MKF updater](https://launcher.keychron.com/mkf-updater/) and select the verified `.bin` file. See the [flashing instructions](../../../../../BUILD.md#6-flash-the-firmware) for details.
 
 ## Option B: Use Keychron Launcher

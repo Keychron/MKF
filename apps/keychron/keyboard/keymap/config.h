@@ -104,6 +104,7 @@ enum layers {
 // #define DYNAMIC_DEBOUNCE_ENABLE
 #define REMOTE_FACTORY_RESET_ENABLE
 #define SETTINGS_CHANGED_NOTIFY_ENABLE
+// Use the MCU's unique hardware ID as the USB serial number.
 #define SERIAL_NUMBER_USE_HARDWARE_ID
 #define LATCHING_KEY_ENABLE
 #define MACRO_REPEAT_ENABLE

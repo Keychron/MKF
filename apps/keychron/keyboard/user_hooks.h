@@ -26,9 +26,22 @@
 #include "action.h"
 #include "action_layer.h"
 
+/** Called once near the end of keyboard initialization, after layer setup. */
 void keyboard_post_init_user(void);
+
+/** Called for presses and releases that pass keyboard preprocessing.
+ * Return false to consume the event and skip normal processing and the post hook. */
 bool process_record_user(uint16_t keycode, keyrecord_t *record);
+
+/** Called after normal action processing. Mouse keys and events consumed
+ * by earlier handlers do not reach this hook. */
 void post_process_record_user(uint16_t keycode, keyrecord_t *record);
+
+/** Runs each keyboard task iteration before the watchdog refresh. Keep it nonblocking. */
 void housekeeping_task_user(void);
+
+/** Return the layer mask to apply before the new state becomes active. */
 layer_state_t layer_state_set_user(layer_state_t state);
+
+/** Called by eeconfig_init() to initialize user settings, not on every boot. */
 void eeconfig_init_user(void);

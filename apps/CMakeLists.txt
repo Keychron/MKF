@@ -12,11 +12,6 @@ set(CONFIG_SHELL_INTERFACE "uart")
 set(CONFIG_USB_DEVICE 1)
 set(CONFIG_USB_DEVICE_HID 1)
 
-# set(CONFIG_HPM_MATH 1)
-# set(CONFIG_HPM_MATH_DSP 1)
-# set(RV_ARCH "rv32imafc")
-# set(RV_ABI "ilp32f")
-
 include(cmake/keyboard_sdk.cmake)
 set(KEYBOARD "" CACHE STRING "Keyboard model, for example keychron/q3_he_8k/ansi_v3")
 string(REPLACE "/" "_" keyboard_project "${KEYBOARD}")
@@ -123,7 +118,6 @@ sdk_app_src(keychron/common/keychron_common.c)
 sdk_app_src(keychron/common/keychron_raw_hid.c)
 sdk_app_src(keychron/common/keychron_task.c)
 sdk_app_src(keychron/common/repeat_lock.c)
-#sdk_app_src(keychron/common/matrix.c)
 sdk_app_src(keychron/common/led.c)
 sdk_app_src(keychron/common/SideLed_common.c)
 sdk_app_src(keychron/common/usb_8k_report_rate.c)
@@ -161,7 +155,6 @@ sdk_app_src(keychron/analog_matrix/eeprom_he.c)
 sdk_app_src(keychron/analog_matrix/game_controller_common.c)
 sdk_app_src(keychron/analog_matrix/profile.c)
 sdk_app_src(keychron/analog_matrix/sqrt.c)
-#sdk_app_src(keychron/analog_matrix/usb_descriptor_override.c) # QMK/LUFA specific, not compatible with CherryUSB
 sdk_app_src(keychron/analog_matrix/action_socd.c)
 
 # configs
@@ -190,14 +183,9 @@ sdk_app_src(services/usb_log/usb_log.c)
 sdk_inc(drivers/hall)
 sdk_app_src(drivers/hall/hall_driver.c)
 
-# sdk_inc(drivers/haptic)
-
 sdk_inc(drivers/wear_leveling)
 sdk_app_src(drivers/wear_leveling/hpm_nor_flash.c)
 sdk_app_src(drivers/wear_leveling/wear_leveling_driver.c)
-
-#sdk_inc(drivers/ws2812)
-#sdk_app_src(drivers/ws2812/ws2812_driver.c)
 
 sdk_inc(drivers/sn3734)
 sdk_app_src(drivers/sn3734/sn3734-spi.c)
@@ -211,7 +199,6 @@ sdk_app_src(drivers/wb20144p_v0.3/wb20144p.c)
 
 sdk_inc(drivers/chyt3810)
 sdk_app_src(drivers/chyt3810/chyt_3810_spi.c)
-#sdk_app_src(drivers/chyt3810/spi_master.c)
 
 sdk_inc(drivers/chyt6028)
 sdk_app_src(drivers/chyt6028/chyt6028_spi.c)
@@ -257,7 +244,6 @@ sdk_app_src(services/debounce/sym_eager_pk.c)
 sdk_app_src(services/debounce/sym_eager_pr.c)
 
 sdk_inc(services/dynamic_keyconfig)
-#sdk_app_src(services/dynamic_keyconfig/dynamic_keyconfig.c)
 
 sdk_inc(services/dynamic_keymap)
 sdk_app_src(services/dynamic_keymap/dynamic_keymap.c)
@@ -268,8 +254,6 @@ sdk_app_src(services/eeconfig/eeconfig.c)
 sdk_inc(services/encoder)
 sdk_app_src(services/encoder/encoder.c)
 
-# sdk_inc(services/haptic)
-
 sdk_inc(services/indicators_effect)
 sdk_app_src(services/indicators_effect/indicators_effect.c)
 
@@ -278,7 +262,6 @@ sdk_inc(services/joystick)
 sdk_app_src(services/joystick/joystick.c)
 sdk_app_src(services/interface/interface_usb.c)
 sdk_app_src(services/interface/acto_interface.c)
-#sdk_app_src(services/interface/interface.c) # replaced by acto_interface.c when APDAPTIVE_NKRO_ENABLE
 
 sdk_inc(services/keyboard)
 sdk_app_src(services/keyboard/keyboard.c)
