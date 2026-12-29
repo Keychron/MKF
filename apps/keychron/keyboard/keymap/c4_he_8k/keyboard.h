@@ -16,6 +16,7 @@
 
 #pragma once
 
-#include "mkf_user.h"
+#include "user_hooks.h"
+#include "keymap.h"
 #include "led_map.h"
 #include "keychron_common.h"

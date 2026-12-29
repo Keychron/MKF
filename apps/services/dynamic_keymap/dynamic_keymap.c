@@ -20,7 +20,7 @@
 #ifdef MACRO_REPEAT_ENABLE
 #include "macro_repeat.h"
 #endif
-#include "mkf_user.h"
+#include "keymap.h"
 
 static uint16_t dynamic_keymaps[DYNAMIC_KEYMAP_LAYER_COUNT][MATRIX_ROWS][MATRIX_COLS];
 static uint16_t dynamic_encodermaps[DYNAMIC_KEYMAP_LAYER_COUNT][NUM_ENCODERS][2];

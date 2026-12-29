@@ -112,7 +112,7 @@ sdk_app_src(keychron/keyboard/keymap/led_map.c)
 
 get_filename_component(layout_dir "${rgb_keyboard_header}" DIRECTORY)
 get_filename_component(model_dir "${layout_dir}" DIRECTORY)
-sdk_app_src(keychron/keyboard/mkf_user.c)
+sdk_app_src(keychron/keyboard/user_hooks.c)
 sdk_app_src("${model_dir}/keyboard.c")
 sdk_app_src("${layout_dir}/keymap.c")
 

@@ -21,7 +21,7 @@
 #include "keycode_config.h"
 #include "process_space_cadet.h"
 #include "process_tri_layer.h"
-#include "mkf_user.h"
+#include "user_hooks.h"
 #include "process_grave_esc.h"
 #include "hpm_romapi.h"
 #include "rgb_matrix.h"

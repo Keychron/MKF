@@ -38,7 +38,7 @@ Each build ID links to its configuration header. Matrix dimensions are rows by c
 
 Edit the keymap for your build ID in [iso/keymap.c](iso/keymap.c). Rebuild with the same command after editing. Each layout keeps its hardware settings in the adjacent `config.h`.
 
-Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../mkf_user.h).
+Add layout-specific callbacks such as `process_record_user()` to `keymap.c`. Put shared behavior in [keyboard.c](keyboard.c). Define each callback only once per build. See the [hook declarations](../../user_hooks.h).
 
 Launcher assignments saved in EEPROM take precedence over compiled keymaps. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**
 

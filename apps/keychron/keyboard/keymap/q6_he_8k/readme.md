@@ -61,7 +61,7 @@ Each build ID selects one directory. Edit the `keymap.c` for your layout and bui
 | QNJY US ANSI | [ansi_qnjy/keymap.c](ansi_qnjy/keymap.c) |
 
 - Edit `MAC_BASE`, `MAC_FN`, `WIN_BASE` or `WIN_FN` to change a layer. Keep the matrix and USB settings in the adjacent `config.h`.
-- Add callbacks such as `process_record_user()` to the same `keymap.c` for layout-specific behavior. See [hook declarations](../../mkf_user.h). Handle both press and release events. Return `false` to consume the event or `true` to continue normal processing. Avoid blocking the keyboard task.
+- Add callbacks such as `process_record_user()` to the same `keymap.c` for layout-specific behavior. See [hook declarations](../../user_hooks.h). Handle both press and release events. Return `false` to consume the event or `true` to continue normal processing. Avoid blocking the keyboard task.
 - Use [keyboard.c](keyboard.c) for shared behavior and encoder settings across all five configurations. Define each callback only once per build.
 
 Launcher assignments saved in EEPROM take precedence over compiled keymaps. Flashing with the button under the spacebar preserves those assignments. Back up your settings before using Esc to restore compiled defaults. **Entering BOOT mode with Esc clears all saved settings.**

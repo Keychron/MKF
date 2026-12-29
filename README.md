@@ -50,7 +50,7 @@ Find your model in the [keyboard directory](apps/keychron/keyboard/keymap/) and 
 | [keyboard.c](apps/keychron/keyboard/keymap/q6_he_8k/keyboard.c) | Encoder settings and behavior shared across layouts |
 | [keyboard.h](apps/keychron/keyboard/keymap/q6_he_8k/keyboard.h) | Declarations shared across layouts |
 
-To handle key presses and releases, implement `process_record_user()` in either `keymap.c` or `keyboard.c`. Define each [hook](apps/keychron/keyboard/mkf_user.h) only once per build. Rebuild with the same keyboard ID after editing.
+To handle key presses and releases, implement `process_record_user()` in either `keymap.c` or `keyboard.c`. Define each [hook](apps/keychron/keyboard/user_hooks.h) only once per build. Rebuild with the same keyboard ID after editing.
 
 Key assignments saved in Launcher take precedence over the defaults in `keymap.c`. Back up your settings before using Esc to restore the compiled defaults.
 

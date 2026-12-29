@@ -19,7 +19,7 @@
 #include "indicators_effect.h"
 #include "via.h"
 #include "keychron_task.h"
-#include "mkf_user.h"
+#include "user_hooks.h"
 #include "led.h"
 #include "keychron_common.h"
 #include "eeconfig.h"

@@ -15,7 +15,7 @@
 #include "raw_config.h"
 #include "interface.h"
 #include "keychron_tap_dance.h"
-#include "mkf_user.h"
+#include "user_hooks.h"
 
 bool debug_action_layer_print = false;
 #ifdef KC_OSSW_ENABLE

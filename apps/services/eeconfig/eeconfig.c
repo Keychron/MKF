@@ -5,7 +5,7 @@
 #include "eeconfig.h"
 #include "eeprom_driver.h"
 #include "analog_matrix_eeconfig.h"
-#include "mkf_user.h"
+#include "user_hooks.h"
 
 #if defined(VIA_ENABLE)
 bool via_eeprom_is_valid(void);

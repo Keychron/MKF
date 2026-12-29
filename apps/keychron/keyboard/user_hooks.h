@@ -14,14 +14,17 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**
+ * @file user_hooks.h
+ * @brief Hooks for keyboard initialization, key events, layer changes and periodic tasks.
+ *
+ * Define each hook at most once per build, in keyboard.c or keymap.c.
+ */
+
 #pragma once
 
 #include "action.h"
 #include "action_layer.h"
-
-// Keep user-defined tables consistent with the EEPROM reset code.
-extern const uint16_t keymaps[KEYMAP_LAYER_COUNT][MATRIX_ROWS][MATRIX_COLS];
-extern const uint16_t encodermaps[KEYMAP_LAYER_COUNT][NUM_ENCODERS][2];
 
 void keyboard_post_init_user(void);
 bool process_record_user(uint16_t keycode, keyrecord_t *record);

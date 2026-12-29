@@ -14,20 +14,16 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "mkf_user.h"
+/**
+ * @file keymap.h
+ * @brief Compiled key and encoder maps for the selected keyboard layout.
+ */
 
-__attribute__((weak)) void keyboard_post_init_user(void) {}
-__attribute__((weak)) void housekeeping_task_user(void) {}
-__attribute__((weak)) void eeconfig_init_user(void) {}
+#pragma once
 
-__attribute__((weak)) bool process_record_user(uint16_t keycode, keyrecord_t *record)
-{
-    return true;
-}
+#include <stdint.h>
+#include "config.h"
 
-__attribute__((weak)) void post_process_record_user(uint16_t keycode, keyrecord_t *record) {}
-
-__attribute__((weak)) layer_state_t layer_state_set_user(layer_state_t state)
-{
-    return state;
-}
+// Keep user-defined tables consistent with the EEPROM reset code.
+extern const uint16_t keymaps[KEYMAP_LAYER_COUNT][MATRIX_ROWS][MATRIX_COLS];
+extern const uint16_t encodermaps[KEYMAP_LAYER_COUNT][NUM_ENCODERS][2];
