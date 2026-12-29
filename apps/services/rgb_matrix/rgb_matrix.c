@@ -161,7 +161,7 @@ uint8_t rgb_matrix_map_row_column_to_led(uint8_t row, uint8_t column, uint8_t *l
 {
     uint8_t led_count = rgb_matrix_map_row_column_to_led_kb(row, column, led_i);
     uint8_t led_index = g_led_config.matrix_co[row][column];
-    if (led_index != NO_LED) {
+    if (led_index != NO_LED && led_index < RGB_MATRIX_LED_COUNT && led_count < LED_HITS_TO_REMEMBER) {
         led_i[led_count] = led_index;
         led_count++;
     }
@@ -226,12 +226,13 @@ void process_rgb_matrix(uint8_t row, uint8_t col, bool pressed)
     }
 
     if (last_hit_buffer.count + led_count > LED_HITS_TO_REMEMBER) {
-        memcpy(&last_hit_buffer.x[0], &last_hit_buffer.x[led_count], LED_HITS_TO_REMEMBER - led_count);
-        memcpy(&last_hit_buffer.y[0], &last_hit_buffer.y[led_count], LED_HITS_TO_REMEMBER - led_count);
-        memcpy(&last_hit_buffer.tick[0], &last_hit_buffer.tick[led_count],
-               (LED_HITS_TO_REMEMBER - led_count) * 2); // 16 bit
-        memcpy(&last_hit_buffer.index[0], &last_hit_buffer.index[led_count], LED_HITS_TO_REMEMBER - led_count);
-        last_hit_buffer.count = LED_HITS_TO_REMEMBER - led_count;
+        const uint8_t keep = LED_HITS_TO_REMEMBER - led_count;
+        const uint8_t drop = last_hit_buffer.count - keep;
+        memmove(last_hit_buffer.x, last_hit_buffer.x + drop, keep * sizeof(last_hit_buffer.x[0]));
+        memmove(last_hit_buffer.y, last_hit_buffer.y + drop, keep * sizeof(last_hit_buffer.y[0]));
+        memmove(last_hit_buffer.tick, last_hit_buffer.tick + drop, keep * sizeof(last_hit_buffer.tick[0]));
+        memmove(last_hit_buffer.index, last_hit_buffer.index + drop, keep * sizeof(last_hit_buffer.index[0]));
+        last_hit_buffer.count = keep;
     }
 
     for (uint8_t i = 0; i < led_count; i++) {

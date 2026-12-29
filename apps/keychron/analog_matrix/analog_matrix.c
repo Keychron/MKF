@@ -27,6 +27,7 @@
 #endif
 #include "interface.h"
 #include "eemap.h"
+#include <limits.h>
 #include <stdio.h>
 #include "profile.h"
 #include "game_controller_common.h"
@@ -365,7 +366,9 @@ top_dead_travel_param top_dead_key = {
 /* Extra full-travel dead zone mask for stabilizer keys.
  * Added to normal_btn_dead_val when computing full_travel during calibration.
  */
-static const uint16_t extra_dead_mask_tbl[MATRIX_ROWS] = EXTRA_DEAD_VAL_MASK;
+static const matrix_row_t extra_dead_mask_tbl[MATRIX_ROWS] = EXTRA_DEAD_VAL_MASK;
+_Static_assert(MATRIX_COLS <= sizeof(extra_dead_mask_tbl[0]) * CHAR_BIT,
+               "Extra dead zone mask must cover every matrix column");
 
 #ifdef Mechanical_Magnetic_Switch_Enble
 /* State for reporting mechanical switch changes. */
@@ -701,7 +704,7 @@ static bool calibrate(void) {
                     #ifdef Mechanical_Magnetic_Switch_Enble
                     if (avg < 2000) avg = 2000;
                     #endif
-                    uint16_t extra = (extra_dead_mask_tbl[r] & (1U << c)) ? EXTRA_DEAD_VAL : 0;
+                    uint16_t extra = (extra_dead_mask_tbl[r] & (MATRIX_ROW_SHIFTER << c)) ? EXTRA_DEAD_VAL : 0;
                     // clang-format off
                     if ((calib_values[r][c].full_travel == 0 && avg < calib_values[r][c].zero_travel - switch_data[switch_index].default_range + CALIB_COMPENSATION_VAL) ||
                         (calib_values[r][c].full_travel != 0 && avg + BOTTOM_JITTER + switch_data[switch_index].curve_data.normal_btn_dead_val + extra < calib_values[r][c].full_travel)) {
@@ -840,7 +843,7 @@ void calibration_validate(void)
                 continue;
 
             if (saved_calib_values[r][c].zero_travel < MIN_VALID_ZERO_TRAVEL_VALUE) {
-                uint16_t extra = (extra_dead_mask_tbl[r] & (1U << c)) ? EXTRA_DEAD_VAL : 0;
+                uint16_t extra = (extra_dead_mask_tbl[r] & (MATRIX_ROW_SHIFTER << c)) ? EXTRA_DEAD_VAL : 0;
                 saved_calib_values[r][c].zero_travel = switch_data[switch_index].zero_travel;
                 saved_calib_values[r][c].full_travel = saved_calib_values[r][c].zero_travel -
                                                        switch_data[switch_index].default_range +

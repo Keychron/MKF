@@ -299,7 +299,8 @@
 /*------------------------------------------------------------------------------
  * 4.1 LED Count and Special Key Index
  *----------------------------------------------------------------------------*/
-#define KB_RGB_MATRIX_LED_COUNT     67
+#define KB_RGB_MATRIX_LED_COUNT     68
+#define KB_RGB_LEGACY_LED_COUNT     67
 
 /* RGB Index for special keys (Profile/Report Rate display) */
 #define KB_RGB_Z_INDEX 45
@@ -382,7 +383,6 @@
         0x04, 0x04, 0x04, 0x04,\
         0x04, 0x04, 0x04, 0x04,\
         0x04, 0x04, 0x04, 0x04,\
-        0x04, 0x04, 0x04, 0x04,\
 }
 
 /*------------------------------------------------------------------------------
@@ -408,7 +408,7 @@
 }
 
 /*------------------------------------------------------------------------------
- * 4.9 SN3734 LED Driver Mapping (67 LEDs)
+ * 4.9 SN3734 LED Driver Mapping (68 LEDs)
  * Format: {driver_index, R_address, G_address, B_address}
  *----------------------------------------------------------------------------*/
 #define KB_SN3734_LEDS { \

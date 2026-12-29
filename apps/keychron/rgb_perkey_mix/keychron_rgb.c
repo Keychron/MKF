@@ -38,8 +38,8 @@ extern volatile bool interface_usb_is_suspend;
 #define OFFSET_RETAIL_DEMO (OFFSET_OS_INDICATOR + sizeof(os_indicator_config_t))
 #define OFFSET_PER_KEY_RGB_TYPE (OFFSET_RETAIL_DEMO + sizeof(retail_demo_enable))
 #define OFFSET_PER_KEY_RGBS (OFFSET_PER_KEY_RGB_TYPE + sizeof(per_key_rgb_type))
-#define OFFSET_LAYER_FLAGS (OFFSET_PER_KEY_RGBS + sizeof(per_key_led))
-#define OFFSET_EFFECT_LIST (OFFSET_LAYER_FLAGS + sizeof(regions))
+#define OFFSET_LAYER_FLAGS (OFFSET_PER_KEY_RGBS + PER_KEY_RGB_LED_COLOR_LIST_SIZE)
+#define OFFSET_EFFECT_LIST (OFFSET_LAYER_FLAGS + MIX_RGB_LAYER_FLAG_SIZE)
 
 enum {
     RGB_GET_PROTOCOL_VER = 0x01,
@@ -86,6 +86,31 @@ extern void update_mixed_rgb_effect_count(void);
 #define OS_INDICATOR_DEFAULT_V 0xFF
 #endif
 
+_Static_assert(sizeof(HSV) == 3, "Unexpected EEPROM color size");
+
+#ifdef KB_RGB_LEGACY_LED_COUNT
+// Q16 US originally stored only 67 LEDs. Append the last LED after the effects.
+typedef struct {
+    HSV color;
+    uint8_t region;
+    uint8_t magic;
+} extra_led_t;
+#define EXTRA_LED_MAGIC 0xA5
+#define OFFSET_EXTRA_LED (OFFSET_EFFECT_LIST + sizeof(effect_list))
+_Static_assert(RGB_MATRIX_LED_COUNT == RGB_EEPROM_LED_COUNT + 1, "Expected one additional LED");
+_Static_assert((uintptr_t)OFFSET_EXTRA_LED + sizeof(extra_led_t) <= EEPROM_TOTAL_SIZE, "RGB data exceeds EEPROM");
+#endif
+
+static void save_per_key_rgb(void)
+{
+    eeprom_update_block(per_key_led, OFFSET_PER_KEY_RGBS, PER_KEY_RGB_LED_COLOR_LIST_SIZE);
+    eeprom_update_block(regions, OFFSET_LAYER_FLAGS, MIX_RGB_LAYER_FLAG_SIZE);
+#ifdef KB_RGB_LEGACY_LED_COUNT
+    const extra_led_t extra = {per_key_led[RGB_EEPROM_LED_COUNT], regions[RGB_EEPROM_LED_COUNT], EXTRA_LED_MAGIC};
+    eeprom_update_block(&extra, OFFSET_EXTRA_LED, sizeof(extra));
+#endif
+}
+
 void eeconfig_reset_custom_rgb(void)
 {
     os_ind_cfg.disable.raw = 0;
@@ -100,10 +125,8 @@ void eeconfig_reset_custom_rgb(void)
     eeprom_update_block(&per_key_rgb_type, OFFSET_PER_KEY_RGB_TYPE, sizeof(per_key_rgb_type));
 
     memcpy(per_key_led, default_per_key_led, sizeof(per_key_led));
-    eeprom_update_block(per_key_led, OFFSET_PER_KEY_RGBS, sizeof(per_key_led));
-
     memcpy(regions, default_region, RGB_MATRIX_LED_COUNT);
-    eeprom_update_block(regions, OFFSET_LAYER_FLAGS, sizeof(regions));
+    save_per_key_rgb();
     memset(effect_list, 0, sizeof(effect_list));
 
     effect_list[0][0].effect = 5;
@@ -133,9 +156,18 @@ void eeconfig_init_custom_rgb(void)
         os_ind_cfg.hsv.v = 128;
     // Load per key rgb led
     eeprom_read_block(&per_key_rgb_type, OFFSET_PER_KEY_RGB_TYPE, sizeof(per_key_rgb_type));
-    eeprom_read_block(per_key_led, OFFSET_PER_KEY_RGBS, sizeof(per_key_led));
+    eeprom_read_block(per_key_led, OFFSET_PER_KEY_RGBS, PER_KEY_RGB_LED_COLOR_LIST_SIZE);
     // Load mixed rgb
-    eeprom_read_block(regions, OFFSET_LAYER_FLAGS, sizeof(regions));
+    eeprom_read_block(regions, OFFSET_LAYER_FLAGS, MIX_RGB_LAYER_FLAG_SIZE);
+#ifdef KB_RGB_LEGACY_LED_COUNT
+    extra_led_t extra;
+    eeprom_read_block(&extra, OFFSET_EXTRA_LED, sizeof(extra));
+    regions[RGB_EEPROM_LED_COUNT] = default_region[RGB_EEPROM_LED_COUNT];
+    if (extra.magic == EXTRA_LED_MAGIC) {
+        per_key_led[RGB_EEPROM_LED_COUNT] = extra.color;
+        regions[RGB_EEPROM_LED_COUNT] = extra.region;
+    }
+#endif
     eeprom_read_block(effect_list, OFFSET_EFFECT_LIST, sizeof(effect_list));
     update_mixed_rgb_effect_count();
 }
@@ -328,8 +360,7 @@ static bool kc_rgb_save(void)
 {
     eeprom_update_block(&os_ind_cfg, OFFSET_OS_INDICATOR, sizeof(os_ind_cfg));
     eeprom_update_block(&per_key_rgb_type, OFFSET_PER_KEY_RGB_TYPE, sizeof(per_key_rgb_type));
-    eeprom_update_block(per_key_led, OFFSET_PER_KEY_RGBS, RGB_MATRIX_LED_COUNT * sizeof(RGB));
-    eeprom_update_block(regions, OFFSET_LAYER_FLAGS, RGB_MATRIX_LED_COUNT);
+    save_per_key_rgb();
     eeprom_update_block(effect_list, OFFSET_EFFECT_LIST, sizeof(effect_list));
 
     return true;

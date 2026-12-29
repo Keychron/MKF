@@ -29,9 +29,15 @@
 #define RETAIL_DEMO_SIZE 1 // sizeof(retail_demo_enable)
 
 #define PER_KEY_RGB_TYPE_SIZE 1
-#define PER_KEY_RGB_LED_COLOR_LIST_SIZE (RGB_MATRIX_LED_COUNT * 3)
+// Preserve the original offsets of effects and subsequent keyboard settings.
+#ifdef KB_RGB_LEGACY_LED_COUNT
+#    define RGB_EEPROM_LED_COUNT KB_RGB_LEGACY_LED_COUNT
+#else
+#    define RGB_EEPROM_LED_COUNT RGB_MATRIX_LED_COUNT
+#endif
+#define PER_KEY_RGB_LED_COLOR_LIST_SIZE (RGB_EEPROM_LED_COUNT * 3)
 
-#define MIX_RGB_LAYER_FLAG_SIZE RGB_MATRIX_LED_COUNT
+#define MIX_RGB_LAYER_FLAG_SIZE RGB_EEPROM_LED_COUNT
 #define EFFECT_CONFIG_SIZE 8 // sizeof(effect_config_t)
 #define EFFECT_LIST_SIZE (EFFECT_LAYERS * EFFECTS_PER_LAYER * EFFECT_CONFIG_SIZE)
 
