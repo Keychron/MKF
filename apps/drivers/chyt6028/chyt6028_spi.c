@@ -1,3 +1,8 @@
+/* SPI encoding adapted from QMK's platforms/chibios/drivers/ws2812_spi.c
+ * for CHYT6028. QMK credits https://github.com/gamazeps/ws2812b-chibios-SPIDMA/
+ * Copyright (c) 2014 gamazeps. See ../chyt3810/LICENSE.gamazeps for the MIT license.
+ */
+
 #include "chyt6028_spi.h"
 #include "spi_master.h"
 #include "hall_driver.h"

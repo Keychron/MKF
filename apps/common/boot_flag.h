@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
+
 #ifndef __BOOT_FLAG_H
 #define __BOOT_FLAG_H
 

@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
+
 /* Auto-generated version header for HPM port */
 #pragma once
 

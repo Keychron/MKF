@@ -51,6 +51,16 @@ sdk_compile_options("-O3")
 
 project(keychron_mkf)
 
+if(CMAKE_BUILD_TYPE STREQUAL "flash_xip")
+    set(image_check "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_firmware.cmake")
+    set_property(TARGET ${APP_ELF_NAME} APPEND PROPERTY LINK_DEPENDS
+        "${image_check}" "${CMAKE_CURRENT_SOURCE_DIR}/common/flash_map.h")
+    add_custom_command(TARGET ${APP_ELF_NAME} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" "-DIMAGE=${EXECUTABLE_OUTPUT_PATH}/${APP_BIN_NAME}"
+                -P "${image_check}"
+        VERBATIM)
+endif()
+
 add_subdirectory(../middleware "${CMAKE_CURRENT_BINARY_DIR}/app_middleware")
 
 if(NOT keyboard_project STREQUAL "")

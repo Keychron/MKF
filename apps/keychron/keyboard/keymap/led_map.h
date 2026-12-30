@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2023 HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
 #ifndef __KB_H__
 #define __KB_H__
 

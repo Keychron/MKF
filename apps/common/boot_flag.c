@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
+
 #include <stdint.h>
 #include "hpm_soc.h"
 #include "boot_flag.h"

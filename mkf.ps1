@@ -1,4 +1,19 @@
 #Requires -Version 5.1
+# Copyright 2025 @ Keychron (https://www.keychron.com)
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+
 param([string]$Command, [string]$kb, [switch]$c)
 
 $ErrorActionPreference = 'Stop'
@@ -73,7 +88,7 @@ function Invoke-KeyboardBuild {
         }
     }
     $toolchain = Get-KeyboardToolchain $cache.GNURISCV_TOOLCHAIN_PATH
-    $version = Invoke-Checked cmake @('--version')
+    $version = @(Invoke-Checked cmake @('--version'))
     if ($version[0] -notmatch 'version (\d+\.\d+)' -or [version]$Matches[1] -lt [version]'3.24') {
         throw 'Install CMake 3.24 or later.'
     }

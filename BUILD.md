@@ -87,7 +87,7 @@ Listing keyboard IDs requires only Python 3. When the build starts, check the pa
 - To switch keyboards, pass any ID from the list to `-kb`, for example `keychron/q3_he_8k/ansi_v3`. The build selects the key travel curve for that model.
 - For a clean build, run `./mkf compile -c -kb keychron/q6_he_8k/ansi`. The `-c` option removes build outputs and keeps a valid configuration.
 - To switch toolchains, update `GNURISCV_TOOLCHAIN_PATH` and repeat the build command. The script runs `cmake --fresh` when the project, build directory, SDK or toolchain path changes. Otherwise, it builds incrementally.
-- The script defaults to `./hpm_sdk`. Set `HPM_SDK_BASE` to override it. For the toolchain, the script checks `GNURISCV_TOOLCHAIN_PATH`, then the build cache, then `PATH`.
+- Both scripts check the selected keyboard ID, CMake version and pinned SDK revision before configuring. On Unix, setting `HPM_SDK_BASE` to an external SDK directory explicitly bypasses the submodule check. Verify its compatibility before building. For the toolchain, the script checks `GNURISCV_TOOLCHAIN_PATH`, then the build cache, then `PATH`.
 - The SDK uses `riscv32-unknown-elf` by default. For xPack the script passes `-DCUSTOM_TARGET_TRIPLET=riscv-none-elf`.
 
 Maintainers can run [Check Linux and macOS builds](.github/workflows/check-unix-builds.yml) manually in GitHub Actions to verify a clean EX99 build and an incremental rebuild on both platforms.
@@ -192,6 +192,10 @@ Images for different keyboard IDs can coexist in `build/output/`. If you rebuild
 | --- | --- |
 | PowerShell | `Get-Item "build/output/$(Get-Content build/generated/app-name.txt).bin"` |
 | Linux, WSL or macOS | `ls -l "build/output/$(cat build/generated/app-name.txt).bin"` |
+
+### Flash size limit
+
+For `flash_xip` builds, CMake checks the complete binary after linking. The updater writes from `0x80000400`, including the NOR configuration and boot header before the application at `0x80003000`. EEPROM starts at `0x8009D000`, so the maximum binary size is 642,048 bytes (627 KiB). The build reports the remaining space. An empty or oversized image fails the build and is removed from the output directory.
 
 ## 6. Flash the firmware
 

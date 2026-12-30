@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) HPMicro
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ */
+
 #ifndef RAW_CONFIG_H
 #define RAW_CONFIG_H
 
