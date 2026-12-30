@@ -1,21 +1,18 @@
-# Keychron Magnetic Keyboard Firmware - Build Guide
+# Build and flash Keychron MKF
 
-Run `./mkf` on Linux, WSL and macOS or `.\mkf` in Windows PowerShell 5.1 or PowerShell 7 on Windows. PowerShell resolves `.\mkf` to `.\mkf.ps1`. Both scripts build firmware for the keyboard ID you select.
+Start with sections 1 and 2, then follow the steps for your platform in section 3 or 4. Both scripts run CMake for you. After a successful build, skip to [verification](#6-verify-the-build).
 
-| Host | Steps |
-| --- | --- |
-| Linux, WSL or macOS | [Choose a toolchain](#2-choose-a-toolchain), [set up and build](#3-linux-wsl-and-macos), then [verify](#verify-the-build). |
-| Native Windows | [Choose xPack](#2-choose-a-toolchain), [build with PowerShell](#4-native-windows-powershell), then [verify](#verify-the-build). |
-
-**Table of contents**
+Already have a `.bin`? [Check the PID and flash the firmware](#7-flash-the-firmware). If a new keymap seems unchanged, see [testing changes to `keymap.c`](#testing-changes-to-keymapc).
 
 1. [Get the source](#1-get-the-source)
 2. [Choose a toolchain](#2-choose-a-toolchain)
 3. [Linux, WSL and macOS](#3-linux-wsl-and-macos)
 4. [Native Windows PowerShell](#4-native-windows-powershell)
-5. [Build with CMake](#5-build-with-cmake)
-6. [Flash the firmware](#6-flash-the-firmware)
-7. [Troubleshooting](#7-troubleshooting)
+5. [Build with CMake](#5-build-with-cmake) (optional)
+6. [Verify the build](#6-verify-the-build)
+7. [Flash the firmware](#7-flash-the-firmware)
+8. [Saved settings and recovery](#8-saved-settings-and-recovery)
+9. [Troubleshooting](#9-troubleshooting)
 
 ## 1. Get the source
 
@@ -27,7 +24,11 @@ git ls-tree HEAD hpm_sdk
 git -C hpm_sdk rev-parse HEAD
 ```
 
-The SDK commit must match the ID recorded by the main repository. For an initialized submodule, the status line starts with a space. A leading `-` means the SDK is missing and `+` indicates a different revision. Once the SDK remote is accessible, save any SDK changes and run `git submodule update --init --recursive` to restore the pinned version. The stock HPM SDK v1.5.0 lacks required CherryUSB interfaces.
+The last two commands should show the same SDK commit. In the submodule status, a leading space indicates a match, `-` means the SDK is missing and `+` indicates a different revision. Save any local SDK changes before running `git submodule update --init --recursive` to restore the pinned version. The stock HPM SDK v1.5.0 lacks required CherryUSB interfaces.
+
+### Find your build ID
+
+Find your model in the [keyboard directory](apps/keychron/keyboard/keymap/). Each model's README lists the build ID and USB PID for each variant. The examples use the [Q6 HE 8K](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) with US ANSI layout. Replace `keychron/q6_he_8k/ansi` with your ID throughout. For UK ISO on the same model, use `keychron/q6_he_8k/iso`.
 
 ## 2. Choose a toolchain
 
@@ -57,12 +58,24 @@ brew install cmake ninja python
 
 ### Configure your shell
 
-Adjust the toolchain path to match the extracted directory. Enable only one `export GNURISCV_TOOLCHAIN_PATH` line. The example selects HPMicro GCC. For xPack, comment out the HPMicro line and uncomment the xPack line.
+Set the path to your extracted toolchain. Use only one of the following commands.
+
+**HPMicro GCC on x86_64 Linux or WSL**
+
+```sh
+export GNURISCV_TOOLCHAIN_PATH="$HOME/tools/rv32imac_zicsr_zifencei_multilib_b_ext-linux"
+```
+
+**xPack on macOS, Linux or WSL**
+
+```sh
+export GNURISCV_TOOLCHAIN_PATH="$HOME/tools/xpack-riscv-none-elf-gcc-15.2.0-1"
+```
+
+For either toolchain, prepare the SDK and Python environment from the repository root.
 
 ```sh
 export HPM_SDK_BASE="$(cd ./hpm_sdk && pwd -P)"
-export GNURISCV_TOOLCHAIN_PATH="$HOME/tools/rv32imac_zicsr_zifencei_multilib_b_ext-linux"
-# export GNURISCV_TOOLCHAIN_PATH="$HOME/tools/xpack-riscv-none-elf-gcc-15.2.0-1"
 unset HPM_SDK_TOOLCHAIN_VARIANT
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
@@ -73,7 +86,7 @@ cmake --version
 ninja --version
 ```
 
-In each new shell, run `. .venv/bin/activate` to reactivate the virtual environment. Set the environment variables again for a new build directory, when changing toolchains or when using CMake 4.x. The `CMAKE_POLICY_VERSION_MINIMUM=3.5` setting lets CMake 4.x configure older SDK projects.
+In each new shell, run `. .venv/bin/activate`. The script uses the local SDK by default. If you point `HPM_SDK_BASE` to an external SDK, the script skips the pinned revision check. Check compatibility yourself before building.
 
 ### Build the application
 
@@ -82,19 +95,17 @@ In each new shell, run `. .venv/bin/activate` to reactivate the virtual environm
 ./mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
-Listing keyboard IDs requires only Python 3. When the build starts, check the path on the `Compiler` line. The example writes the application image to `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`. If the script lacks execute permission, invoke it with `sh ./mkf`.
+Listing keyboard IDs requires only Python 3. If the script lacks execute permission, invoke it with `sh ./mkf`.
 
 - To switch keyboards, pass any ID from the list to `-kb`, for example `keychron/q3_he_8k/ansi_v3`. The build selects the key travel curve for that model.
 - For a clean build, run `./mkf compile -c -kb keychron/q6_he_8k/ansi`. The `-c` option removes build outputs and keeps a valid configuration.
-- To switch toolchains, update `GNURISCV_TOOLCHAIN_PATH` and repeat the build command. The script runs `cmake --fresh` when the project, build directory, SDK or toolchain path changes. Otherwise, it builds incrementally.
-- Both scripts check the selected keyboard ID, CMake version and pinned SDK revision before configuring. On Unix, setting `HPM_SDK_BASE` to an external SDK directory explicitly bypasses the submodule check. Verify its compatibility before building. For the toolchain, the script checks `GNURISCV_TOOLCHAIN_PATH`, then the build cache, then `PATH`.
-- The SDK uses `riscv32-unknown-elf` by default. For xPack the script passes `-DCUSTOM_TARGET_TRIPLET=riscv-none-elf`.
+- To switch toolchains, update `GNURISCV_TOOLCHAIN_PATH` and repeat the build command. The script checks this variable, then the build cache, then `PATH`. It refreshes the CMake cache when the project, build directory, SDK path or toolchain changes.
 
-Maintainers can run [Check Linux and macOS builds](.github/workflows/check-unix-builds.yml) manually in GitHub Actions to verify a clean EX99 build and an incremental rebuild on both platforms.
+[Verify the build](#6-verify-the-build) before flashing. Maintainers can also run [Check Linux and macOS builds](.github/workflows/check-unix-builds.yml) manually in GitHub Actions to test a clean EX99 build and an incremental rebuild on both platforms.
 
 ## 4. Native Windows PowerShell
 
-Use Windows PowerShell 5.1 or PowerShell 7. For WSL, follow [section 3](#3-linux-wsl-and-macos). Install Git for Windows, CMake and Python with the `py` launcher or a working `python.exe` on PATH. Extract the Windows xPack toolchain from [section 2](#2-choose-a-toolchain).
+Use Windows PowerShell 5.1 or PowerShell 7. PowerShell resolves `.\mkf` to `.\mkf.ps1`. For WSL, follow [section 3](#3-linux-wsl-and-macos). Install Git for Windows, CMake and Python with the `py` launcher or a working `python.exe` on PATH. Extract the Windows xPack toolchain from [section 2](#2-choose-a-toolchain).
 
 ### First build
 
@@ -106,7 +117,171 @@ $env:GNURISCV_TOOLCHAIN_PATH = 'C:\tools\xpack-riscv-none-elf-gcc-15.2.0-1'
 .\mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
-Listing models requires only Python. The first compile creates `.venv` and installs Ninja and the SDK Python dependencies with pip if missing. This may require network access. The script checks the pinned revision and builds directly with `hpm_sdk/`. If you previously set `HPM_SDK_BASE` manually, update it to the SDK in this checkout.
+Listing models requires only Python. The first compile uses the pinned `hpm_sdk/` in this checkout, creates `.venv` and installs Ninja and the SDK Python dependencies if missing. This may require network access. If [PowerShell blocks the script](#if-powershell-blocks-scripts), check the execution policy.
+
+### Subsequent builds
+
+Run the compile command from the repository root. No virtual environment activation is required.
+
+```powershell
+.\mkf compile -kb keychron/q6_he_8k/ansi
+```
+
+Add `-c` after `compile` for a clean rebuild. The script checks `GNURISCV_TOOLCHAIN_PATH`, then the cached toolchain, then `PATH`. Set the variable again when changing compilers or after deleting the cache if GCC is absent from `PATH`. Continue to [verify the build](#6-verify-the-build).
+
+## 5. Build with CMake
+
+This section is optional. If you used `mkf`, continue to [verify the build](#6-verify-the-build).
+
+On Windows, first complete section 4 to prepare the Python environment. In the current PowerShell session, set the xPack path as shown there and run the following commands.
+
+```powershell
+$env:HPM_SDK_BASE = (Resolve-Path .\hpm_sdk).Path.Replace('\', '/')
+$env:CMAKE_POLICY_VERSION_MINIMUM = '3.5'
+Remove-Item Env:HPM_SDK_TOOLCHAIN_VARIANT -ErrorAction SilentlyContinue
+$pythonExe = (Resolve-Path .venv/Scripts/python.exe).Path
+$ninjaExe = (Resolve-Path .venv/Scripts/ninja.exe).Path
+```
+
+On Linux, WSL or macOS, complete the [shell setup](#configure-your-shell) in the current session, then run the following commands.
+
+```sh
+pythonExe="$PWD/.venv/bin/python"
+ninjaExe="$(command -v ninja)"
+```
+
+**For xPack, keep `-DCUSTOM_TARGET_TRIPLET=riscv-none-elf`. For HPMicro, omit that option.** When changing boards, SDK paths or toolchains, add `--fresh` immediately after `cmake` in the configure command to discard the old cache.
+
+Replace `keychron/q6_he_8k/ansi` with your keyboard ID. Run the build command only after configuration succeeds.
+
+```text
+cmake "-Dpython_exec:FILEPATH=$pythonExe" "-DCMAKE_MAKE_PROGRAM:FILEPATH=$ninjaExe" -S apps -B build -G Ninja -DBOARD=keychron_keyboard -DCMAKE_BUILD_TYPE=flash_xip -DCUSTOM_TARGET_TRIPLET=riscv-none-elf -DRV_ARCH=rv32imac_zicsr_zifencei -DKEYBOARD=keychron/q6_he_8k/ansi -DANALOG_TRAVEL_VARIANT=auto
+cmake --build build --parallel
+```
+
+### Keyboard models and key travel curves
+
+- Set `-DKEYBOARD=` to an ID from [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h). Omitting the option reuses the cached ID. An empty value or a first build without a selection uses the default in the header.
+- Keep `-DANALOG_TRAVEL_VARIANT=auto` to select the [key travel curve](apps/keychron/analog_matrix/analog_travel.c) for the model. If you set a fixed curve, restore `auto` when switching keyboards.
+- After you edit LED coordinates in the selected `config.h`, the next Ninja build triggers CMake to regenerate `build/generated/rgb_matrix_center.h`.
+
+## 6. Verify the build
+
+1. Check the `Compiler` line from the build script. During CMake configuration, confirm that `Keyboard configuration` identifies the intended model and layout, for example `q6_he_8k/ansi/config.h`.
+2. Check the `Firmware image` filename. Wait for the build to succeed. The scripts print the final `Firmware` path and size after checking that the `.bin` exists and is nonempty.
+3. Use the exact `.bin` from that build. The output directory can contain files from other builds. A failed build can leave an older image there.
+
+### Firmware filename
+
+For the Q6 HE 8K US ANSI example, the output is `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
+
+| Filename component | Source |
+| --- | --- |
+| `keychron_q6_he_8k_ansi` | Build ID with slashes replaced by underscores |
+| `1060` | USB PID from `KB_PRODUCT_ID` (`0x1060`), written as four uppercase hexadecimal digits |
+| `v1.1.0` | Firmware version from `KB_DEVICE_VER` (`0x0110`) |
+
+The `.bin`, `.elf`, `.map` and `.asm` files share the same base name. Rebuilding with the same ID, PID and version replaces the previous output. Save a copy first if you need both versions.
+
+For a direct CMake build, check the image path and size after the build succeeds.
+
+| Shell | Command |
+| --- | --- |
+| PowerShell | `Get-Item "build/output/$(Get-Content build/generated/app-name.txt).bin"` |
+| Linux, WSL or macOS | `ls -l "build/output/$(cat build/generated/app-name.txt).bin"` |
+
+### Flash size limit
+
+For `flash_xip` builds, the [post-link check](apps/cmake/check_firmware.cmake) limits the complete binary to **642,048 bytes (627 KiB)**. The [flash map](apps/common/flash_map.h) places the image at `0x80000400`, the application at `0x80003000` and EEPROM at `0x8009D000`. The image includes the NOR configuration and boot header. CMake reports the remaining space before EEPROM and fails the build if the image is empty or oversized, removing the rejected `.bin`.
+
+## 7. Flash the firmware
+
+### Before flashing
+
+**Firmware updates may erase saved settings, including calibration.** If the previous firmware had no layout CRC32 or the value changes, MKF [clears all saved settings at startup](#settings-retention) even if you used the physical button under the spacebar.
+
+If you have custom settings you want to keep, connect the keyboard via USB in normal mode and open [Keychron Launcher](https://launcher.keychron.com/) **before entering BOOT mode**. Saving settings on the keyboard alone leaves them vulnerable to erasure.
+
+- Where supported, export your [keymap](https://www.keychron.com/blogs/news/how-to-remap-a-key-on-launcher) and [macros](https://www.keychron.com/blogs/news/how-to-create-a-macro-on-launcher) to files on your computer.
+- In **HE Mode**, open the **•••** menu for each [HE profile](https://www.keychron.com/blogs/news/how-to-manage-your-he-profile-on-launcher) you want to keep and choose **Export** if available.
+- Take screenshots or note any other settings you want to restore, such as lighting or polling rate.
+
+Exported files may omit some settings and calibration data. After flashing, check your settings and recalibrate the keyboard if needed.
+
+### Check the USB PID
+
+While the keyboard is running the original Keychron firmware in normal mode, find its USB product ID (PID) in your operating system's USB device information. Record it for future updates.
+
+Compare the factory PID with the four hexadecimal digits immediately before `_v` in the [firmware filename](#firmware-filename). For example, `0x1060` matches `1060`. An unexpected difference can mean you selected the wrong build ID. Recheck your configuration before flashing. If you deliberately changed the PID in your custom firmware, you can ignore that difference.
+
+### Enter BOOT mode
+
+Disconnect the USB cable. Choose **one** method, then reconnect the cable while holding the indicated button or key.
+
+- **Physical button under the spacebar** — Remove the spacebar keycap and hold the button underneath. This preserves settings on entry.
+- **Esc** — Hold the Esc key. **This immediately erases all saved settings, including calibration, even if you stop before flashing.**
+
+### Update the firmware
+
+Open [Keychron MKF updater](https://launcher.keychron.com/mkf-updater/), select the verified `.bin` file and follow the updater's prompts. Use the file as built. No conversion is required.
+
+## 8. Saved settings and recovery
+
+### Settings retention
+
+Entering BOOT mode and starting the new firmware are separate steps. The physical button preserves settings on entry. At startup, MKF checks whether it can reuse them.
+
+| Action or condition | Keymap and custom settings | Calibration |
+| --- | --- | --- |
+| Enter BOOT mode with the physical button | Kept on entry | Kept on entry |
+| Enter BOOT mode with Esc | Cleared immediately | Cleared immediately |
+| First upgrade from firmware without a layout CRC32 | Reset to defaults | Cleared |
+| Start MKF with a different [layout CRC32](#eeprom-layout-crc32) | Reset to defaults | Cleared |
+| Start MKF with valid settings and a matching CRC32 | Kept | Kept |
+| Change only the build date | Kept | Kept |
+| Change only the default key assignments in `keymap.c` | Previous assignments kept | Kept |
+| [Factory reset](#factory-reset) with Fn + J + Z | Reset to current firmware defaults | Kept |
+
+### Testing changes to `keymap.c`
+
+MKF loads the entire saved keymap, even if you never used Launcher. Swapping `KC_A` and `KC_B` in `keymap.c` leaves the layout CRC32 unchanged, so flashing alone can leave both keys in their old positions.
+
+If the layout CRC32 matches, follow these steps to load the new defaults and keep calibration.
+
+1. [Export or record any settings you want to keep](#before-flashing). The reset will clear your custom assignments.
+2. Enter BOOT mode with the [physical button](#enter-boot-mode) and flash the new firmware.
+3. Once the keyboard returns to normal mode, perform a [factory reset](#factory-reset).
+
+Changes to callback code such as `process_record_user()` take effect after flashing without a keymap reset.
+
+### Factory reset
+
+In normal mode, hold **Fn**, then press **J** and **Z**. Hold all three keys for **more than three seconds** with no other keys pressed. The shortcut requires working firmware and a keymap that supports it.
+
+This restores the current firmware's defaults and keeps the existing calibration and switch selection. It cannot recover calibration already erased during an upgrade or reinstall the original firmware.
+
+### Firmware recovery
+
+If the keyboard stops responding after a flash, disconnect USB and use the [physical button under the spacebar](#enter-boot-mode) to re-enter BOOT mode. Check a known working `.bin` for your keyboard and layout against the factory PID you recorded. Flash it with [Keychron MKF updater](https://launcher.keychron.com/mkf-updater/). If the updater cannot detect the keyboard, contact Keychron support.
+
+### EEPROM layout CRC32
+
+MKF stores a [CRC32 of the EEPROM layout](apps/services/eeconfig/eeconfig.c) in the last four bytes of logical EEPROM. It covers selected sizes, counts and offsets, including matrix dimensions and the number of keymap layers. The build date, default key assignments and saved values are excluded.
+
+On startup, MKF reinitializes storage if the EEPROM configuration is disabled or the CRC32 is missing or different. It writes the new CRC32 after initialization. A matching CRC32 cannot detect corrupted settings or changes in field meaning that leave the checked values unchanged.
+
+## 9. Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The old keymap is still active | Check that you edited the selected variant, then follow [testing changes to `keymap.c`](#testing-changes-to-keymapc). |
+| The keyboard stops responding after flashing | Follow [firmware recovery](#firmware-recovery) using the physical button under the spacebar. |
+| `could not find CMAKE_PROJECT_NAME in Cache` or missing Ninja | Check the first configuration error. Verify Ninja is installed for your platform, then repeat the build command with your keyboard ID. |
+| Missing SDK or USB interfaces | Follow [the SDK check](#1-get-the-source). If using CMake directly, set `HPM_SDK_BASE` to the current checkout's `hpm_sdk` directory and configure with `--fresh`. |
+| GCC or another tool is missing | Check that `gcc`, `g++`, `ar`, `ranlib`, `objcopy` and `objdump` share the same prefix in the toolchain's `bin` directory. Set `GNURISCV_TOOLCHAIN_PATH` explicitly and unset `HPM_SDK_TOOLCHAIN_VARIANT` when switching toolchains. |
+| Python cannot import `yaml` | Activate the virtual environment and reinstall the SDK dependencies. If CMake selects another interpreter, add `-Dpython_exec:FILEPATH=<path-to-venv-python>` to the configure command. |
+| CMake reports a cache mismatch after a move | The script refreshes the cache automatically. When invoking CMake directly, use `--fresh` or choose a new directory with `-B`. Reset the environment variables and recreate the virtual environment after moving the workspace. |
+| The linker cannot resolve a path with spaces | Choose a workspace path without spaces or use the Windows script in section 4. |
 
 ### If PowerShell blocks scripts
 
@@ -132,102 +307,3 @@ To restore the previous setting, repeat the command with the original policy val
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Undefined
 ```
-
-### Subsequent builds
-
-Run just the compile command in a new session. The script checks `GNURISCV_TOOLCHAIN_PATH`, then the cached toolchain, then PATH. Set the variable again when changing compilers or after deleting the cache if GCC is absent from PATH. Python and Ninja are selected by full path. No virtual environment activation is required.
-
-```powershell
-.\mkf compile -kb keychron/q6_he_8k/ansi
-```
-
-Add `-c` after `compile` for a clean rebuild. The script refreshes incomplete or mismatched CMake caches, stops on configuration errors and prints the firmware path after a successful build. Continue to [verify the build](#verify-the-build).
-
-## 5. Build with CMake
-
-This optional workflow is for direct CMake use. Both build scripts already configure and compile the application.
-
-On Windows, first complete section 4 to prepare the Python environment. In the current PowerShell session, set the xPack path as shown there and run the following commands.
-
-```powershell
-$env:HPM_SDK_BASE = (Resolve-Path .\hpm_sdk).Path.Replace('\', '/')
-$env:CMAKE_POLICY_VERSION_MINIMUM = '3.5'
-Remove-Item Env:HPM_SDK_TOOLCHAIN_VARIANT -ErrorAction SilentlyContinue
-$pythonExe = (Resolve-Path .venv/Scripts/python.exe).Path
-$ninjaExe = (Resolve-Path .venv/Scripts/ninja.exe).Path
-```
-
-On Linux, WSL or macOS, complete the shell setup in section 3, then run `pythonExe="$PWD/.venv/bin/python"` and `ninjaExe="$(command -v ninja)"`.
-
-**For xPack, keep `-DCUSTOM_TARGET_TRIPLET=riscv-none-elf`. For HPMicro, omit that option.** When switching to the new board name (`keychron_keyboard`), changing the SDK or changing toolchains, add `--fresh` immediately after `cmake` in the configure command.
-
-Replace `keychron/q6_he_8k/ansi` with your keyboard ID. Run the build command only after configuration succeeds.
-
-```text
-cmake "-Dpython_exec:FILEPATH=$pythonExe" "-DCMAKE_MAKE_PROGRAM:FILEPATH=$ninjaExe" -S apps -B build -G Ninja -DBOARD=keychron_keyboard -DCMAKE_BUILD_TYPE=flash_xip -DCUSTOM_TARGET_TRIPLET=riscv-none-elf -DRV_ARCH=rv32imac_zicsr_zifencei -DKEYBOARD=keychron/q6_he_8k/ansi -DANALOG_TRAVEL_VARIANT=auto
-cmake --build build --parallel
-```
-
-### Keyboard models and key travel curves
-
-Browse the [keyboard directory](apps/keychron/keyboard/keymap/) to find the build ID and USB PID for each variant. Each product folder contains a shared `readme.md`, `keyboard.c` and `keyboard.h`. Each layout or version has its own `config.h` and `keymap.c`. For example, the [Q6 HE 8K folder](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) covers US, UK, JIS, V3 and QNJY builds.
-
-- Set `-DKEYBOARD=` to a model defined in [keychron_config.h](apps/keychron/keyboard/keymap/keychron_config.h). For example, `keychron/q3_he_8k/ansi_v3` selects `KEYCHRON_Q3_HE_8K_ANSI_V3`. Omitting the option reuses the cached model. On the first configuration without a selection, or if you pass an empty value, the build uses the header's default model.
-- `-DANALOG_TRAVEL_VARIANT=auto` selects a [key travel curve](apps/keychron/analog_matrix/analog_travel.c) for the model. If you previously set a fixed curve, restore `auto` when changing keyboards.
-- When you edit the LED coordinates in the selected model header, the next Ninja build triggers CMake to regenerate `generated/rgb_matrix_center.h`.
-
-Select the layout with the final part of the build ID, such as `keychron/q6_he_8k/ansi` or `keychron/q6_he_8k/iso`. [Edit the corresponding keymap](apps/keychron/keyboard/keymap/q6_he_8k/readme.md#edit-the-keymap) and use the same build command after making changes.
-
-### Verify the build
-
-Check the `Keyboard configuration` and `Firmware image` lines during configuration. Both scripts and the CMake commands above write `.bin`, `.elf`, `.map` and `.asm` files with the same base name to `build/output/`.
-
-For example, `keychron/q6_he_8k/ansi` with `KB_PRODUCT_ID` set to `0x1060` and `KB_DEVICE_VER` set to `0x0110` produces `keychron_q6_he_8k_ansi_1060_v1.1.0.bin`. The keyboard ID uses underscores in place of slashes. The USB PID uses four uppercase hexadecimal digits, and the version follows the keyboard's HID reporting format.
-
-The scripts read the base name from `build/generated/app-name.txt` and check that the corresponding image exists and is nonempty before printing its path and size. For a manual build, check the file after CMake succeeds. An incremental build with no changes can reuse the previous file.
-
-Images for different keyboard IDs can coexist in `build/output/`. If you rebuild with the same keyboard ID, PID and version, the new image replaces the previous one. Save a copy first if you need both. When flashing, use the path printed by the latest successful build.
-
-| Shell | Check the firmware |
-| --- | --- |
-| PowerShell | `Get-Item "build/output/$(Get-Content build/generated/app-name.txt).bin"` |
-| Linux, WSL or macOS | `ls -l "build/output/$(cat build/generated/app-name.txt).bin"` |
-
-### Flash size limit
-
-For `flash_xip` builds, CMake checks the complete binary after linking. The updater writes from `0x80000400`, including the NOR configuration and boot header before the application at `0x80003000`. EEPROM starts at `0x8009D000`, so the maximum binary size is 642,048 bytes (627 KiB). The build reports the remaining space. An empty or oversized image fails the build and is removed from the output directory.
-
-## 6. Flash the firmware
-
-If your keyboard is still running the original Keychron firmware, look up its USB product ID (PID) in your operating system's USB device information before entering BOOT mode. Compare the factory PID with the four hexadecimal digits immediately before `_v` in the generated filename. For example, USB PID `0x1060` corresponds to `1060` in `keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
-
-An unexpected PID mismatch may mean you selected the wrong build configuration. Recheck your selection before flashing. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
-
-### Entering BOOT mode
-
-Back up your settings before flashing. Both methods below start the bootloader. What happens on the next startup also depends on the firmware you flash.
-
-Saved Launcher assignments override the defaults in `keymap.c` while the firmware considers them valid. MKF compares the stored date with the date when `via.c` was compiled. A mismatch resets key assignments, encoder mappings and layout options to the compiled defaults, even if you used the physical button.
-
-- **Esc key** — Disconnect the USB cable, hold down **Esc**, and reconnect the cable. Entering BOOT mode this way **clears all saved keyboard settings**.
-- **Physical button under the spacebar** — Disconnect the USB cable and remove the spacebar keycap. Hold down the physical button under the spacebar and reconnect the cable. Entering BOOT mode this way does not erase saved settings.
-
-### Updating the firmware
-
-Once the keyboard is in BOOT mode, open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file. No conversion is required.
-
-### Reset or recover the keyboard
-
-- **To restore the current firmware's defaults**, hold **Fn + J + Z** together for more than three seconds in normal mode with no other keys pressed. This clears custom settings. It does not reinstall the original firmware. The shortcut requires a working firmware and keymap that support it.
-- **If the keyboard stops responding after a flash**, disconnect USB, then use the [physical button under the spacebar](#entering-boot-mode) to re-enter BOOT mode. In Keychron MKF updater, flash a known working `.bin` for your keyboard and layout. Use the factory PID you recorded before flashing to check the file. If the updater cannot detect the keyboard, contact Keychron support.
-
-## 7. Troubleshooting
-
-| Symptom | What to check |
-| --- | --- |
-| `could not find CMAKE_PROJECT_NAME in Cache` or missing Ninja | A previous configuration failed. Run `.\mkf compile -kb keychron/q6_he_8k/ansi` with your model ID. If configuration fails again, check the first error above the build message. |
-| Missing SDK or USB interfaces | Follow [the SDK check](#1-get-the-source). If using CMake directly, set `HPM_SDK_BASE` to the current checkout's `hpm_sdk` directory and configure with `--fresh`. |
-| GCC or another tool is missing | Check that `gcc`, `g++`, `ar`, `ranlib`, `objcopy` and `objdump` share the same prefix in the toolchain's `bin` directory. Set `GNURISCV_TOOLCHAIN_PATH` explicitly and unset `HPM_SDK_TOOLCHAIN_VARIANT` when switching toolchains. |
-| Python cannot import `yaml` | Activate the virtual environment and reinstall the SDK dependencies. If CMake selects another interpreter, add `-Dpython_exec:FILEPATH=<path-to-venv-python>` to the configure command. |
-| CMake reports a cache mismatch after a move | The script refreshes the cache automatically. When invoking CMake directly, use `--fresh` or choose a new directory with `-B`. Reset the environment variables and recreate the virtual environment after moving the workspace. |
-| The linker cannot resolve a path with spaces | Choose a workspace path without spaces or use the Windows script in section 4. |

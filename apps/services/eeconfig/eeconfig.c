@@ -7,15 +7,60 @@
 #include "analog_matrix_eeconfig.h"
 #include "user_hooks.h"
 
-#if defined(VIA_ENABLE)
-bool via_eeprom_is_valid(void);
-void via_eeprom_set_valid(bool valid);
-void eeconfig_init_via(void);
-#endif
+#include "analog_matrix_type.h"
+#include "dynamic_keymap.h"
+#include "eeconfig_tap_dance.h"
+#include <stddef.h>
+
+// Fingerprint the storage layout, not the firmware version, build date or default values.
+static uint32_t layout_crc32(void)
+{
+    static const uint32_t layout[] = {
+        MATRIX_ROWS, MATRIX_COLS, PROFILE_COUNT, OKMC_COUNT, SOCD_COUNT,
+        EECONFIG_BASE_SIZE, sizeof(calibrated_value_t), OFFSET_PROFILES_START,
+        sizeof(analog_matrix_profile_t), offsetof(analog_matrix_profile_t, okmc),
+        offsetof(analog_matrix_profile_t, socd), offsetof(analog_matrix_profile_t, name),
+        OFFSET_CURVE_PTS_START, OFFSET_GAME_CONTROLLER_MODE_START, OFFSET_CURVE_INDEX_START,
+        VIA_EEPROM_LAYOUT_OPTIONS_ADDR, VIA_EEPROM_CONFIG_END,
+        NUM_ENCODERS, DYNAMIC_KEYMAP_LAYER_COUNT, DYNAMIC_KEYMAP_ENCODER_EEPROM_ADDR,
+        DYNAMIC_KEYMAP_EEPROM_ADDR, DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR, DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE,
+        EECONFIG_BASE_LATCHING_KEY, __EECONFIG_SIZE_LATCHING_KEY, REPEAT_CONFIG_END, EECONFIG_SIZE_TAP_DANCE,
+        CUSTOM_RGB_EEPROM_ADDR, RGB_EEPROM_LED_COUNT, RGB_MATRIX_LED_COUNT, EECONFIG_SIZE_CUSTOM_RGB,
+    };
+
+    uint32_t crc = UINT32_MAX;
+    for (size_t i = 0; i < sizeof(layout); ++i) {
+        crc ^= ((const uint8_t *)layout)[i];
+        for (unsigned bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ ((crc & 1) ? 0xEDB88320u : 0);
+    }
+    // The wear-leveling cache reads as zero after erase. Reserve both blank values.
+    crc = ~crc;
+    return (crc == 0 || crc == UINT32_MAX) ? 1 : crc;
+}
+
+static bool layout_reset_pending;
+
+void eeconfig_prepare_layout(void)
+{
+    layout_reset_pending = !eeconfig_is_enabled() || eeprom_read_dword(EEPROM_LAYOUT_CRC_ADDR) != layout_crc32();
+    if (layout_reset_pending)
+        eeprom_driver_erase();
+}
+
+void eeconfig_commit_layout(void)
+{
+    // Wait until the normal boot path has restored all defaults, including profiles.
+    if (layout_reset_pending && eeconfig_is_enabled()) {
+        eeprom_update_dword(EEPROM_LAYOUT_CRC_ADDR, layout_crc32());
+        layout_reset_pending = false;
+    }
+}
 
 void eeconfig_init(void)
 {
-    eeprom_driver_erase();
+    if (!layout_reset_pending)
+        eeprom_driver_erase();
 
     eeconfig_enable();
     eeprom_update_dword(EECONFIG_DEBUG, 0);
@@ -58,15 +103,14 @@ void eeconfig_init(void)
     eeconfig_reset_custom_rgb();
 #endif
 #if defined(VIA_ENABLE)
-    // Invalidate VIA eeprom config, and then reset.
-    // Just in case if power is lost mid init, this makes sure that it pets
-    // properly re-initialized.
-    via_eeprom_set_valid(false);
     eeconfig_init_via();
 #endif
     eeconfig_init_kb();
     eeconfig_init_user();
     eeconfig_init_post();
+    // A factory reset at runtime also erases the stored CRC.
+    if (!layout_reset_pending)
+        eeprom_update_dword(EEPROM_LAYOUT_CRC_ADDR, layout_crc32());
 }
 
 __attribute__((weak)) void eeconfig_init_post(void)
@@ -86,32 +130,12 @@ void eeconfig_disable(void)
 
 bool eeconfig_is_enabled(void)
 {
-    uint16_t en_val = 0;
-    bool is_eeprom_enabled = 0;
-    en_val = eeprom_read_word(EECONFIG_MAGIC);
-    if (en_val == EECONFIG_MAGIC_NUMBER) {
-        is_eeprom_enabled = 1;
-    } else {
-        is_eeprom_enabled = 0;
-    }
-    //#ifdef VIA_ENABLE
-    //    if (is_eeprom_enabled)
-    //    {
-    //        is_eeprom_enabled = via_eeprom_is_valid();
-    //    }
-    //#endif
-    return is_eeprom_enabled;
+    return eeprom_read_word(EECONFIG_MAGIC) == EECONFIG_MAGIC_NUMBER;
 }
 
 bool eeconfig_is_disabled(void)
 {
-    bool is_eeprom_disabled = (eeprom_read_word(EECONFIG_MAGIC) == EECONFIG_MAGIC_NUMBER_OFF);
-#ifdef VIA_ENABLE
-    if (!is_eeprom_disabled) {
-        is_eeprom_disabled = !via_eeprom_is_valid();
-    }
-#endif
-    return is_eeprom_disabled;
+    return !eeconfig_is_enabled();
 }
 
 uint32_t eeconfig_read_debug(void)

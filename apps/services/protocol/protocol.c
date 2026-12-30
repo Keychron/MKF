@@ -11,6 +11,7 @@
 #include "interface.h"
 #include "usbd_core.h"
 #include "eeprom_driver.h"
+#include "eeconfig.h"
 #include "kb_log.h"
 #include "hid_report_status.h"
 
@@ -94,6 +95,8 @@ ATTR_WEAK void protocol_post_task()
 int protocol_init(void)
 {
     eeprom_driver_init();
+    // USB reads the saved game controller mode before keyboard_init().
+    eeconfig_prepare_layout();
 
     KBD_ASSERT_ZERO_FUNC(protocol_pre_init());
     tx_thread_resume(&thread_usb_evt);
@@ -103,6 +106,7 @@ int protocol_init(void)
     tx_thread_resume(&thread_hid_raw);
 
     KBD_ASSERT_ZERO_FUNC(keyboard_init());
+    eeconfig_commit_layout();
 
     KBD_ASSERT_ZERO_FUNC(protocol_post_init());
 

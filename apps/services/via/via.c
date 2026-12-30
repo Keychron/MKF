@@ -40,50 +40,6 @@ extern uint8_t is_orgb_mode;
 extern void orgb_raw_hid_receive(uint8_t *data, uint8_t length);
 #endif
 
-bool via_eeprom_is_valid(void)
-{
-    uint8_t magic0 = ((__DATE__[9u] - '0') * 10u + (__DATE__[10u] - '0'));
-    uint8_t magic1 = ((__DATE__[2u] == 'n' && __DATE__[1u] == 'a')   ? 1u  /*Jan*/
-                      : (__DATE__[2u] == 'b')                        ? 2u  /*Feb*/
-                      : (__DATE__[2u] == 'r' && __DATE__[1u] == 'a') ? 3u  /*Mar*/
-                      : (__DATE__[2u] == 'r')                        ? 4u  /*Apr*/
-                      : (__DATE__[2u] == 'y')                        ? 5u  /*May*/
-                      : (__DATE__[2u] == 'n')                        ? 6u  /*Jun*/
-                      : (__DATE__[2u] == 'l')                        ? 7u  /*Jul*/
-                      : (__DATE__[2u] == 'g')                        ? 8u  /*Aug*/
-                      : (__DATE__[2u] == 'p')                        ? 9u  /*Sep*/
-                      : (__DATE__[2u] == 't')                        ? 10u /*Oct*/
-                      : (__DATE__[2u] == 'v')                        ? 11u /*Nov*/
-                                                                     : 12u /*Dec*/);
-    uint8_t magic2 = ((__DATE__[4u] == ' ' ? 0 : __DATE__[4u] - '0') * 10u + (__DATE__[5u] - '0'));
-
-    return (eeprom_read_byte((void *)VIA_EEPROM_MAGIC_ADDR + 0) == magic0 &&
-            eeprom_read_byte((void *)VIA_EEPROM_MAGIC_ADDR + 1) == magic1 &&
-            eeprom_read_byte((void *)VIA_EEPROM_MAGIC_ADDR + 2) == magic2);
-}
-
-void via_eeprom_set_valid(bool valid)
-{
-    uint8_t magic0 = ((__DATE__[9u] - '0') * 10u + (__DATE__[10u] - '0'));
-    uint8_t magic1 = ((__DATE__[2u] == 'n' && __DATE__[1u] == 'a')   ? 1u  /*Jan*/
-                      : (__DATE__[2u] == 'b')                        ? 2u  /*Feb*/
-                      : (__DATE__[2u] == 'r' && __DATE__[1u] == 'a') ? 3u  /*Mar*/
-                      : (__DATE__[2u] == 'r')                        ? 4u  /*Apr*/
-                      : (__DATE__[2u] == 'y')                        ? 5u  /*May*/
-                      : (__DATE__[2u] == 'n')                        ? 6u  /*Jun*/
-                      : (__DATE__[2u] == 'l')                        ? 7u  /*Jul*/
-                      : (__DATE__[2u] == 'g')                        ? 8u  /*Aug*/
-                      : (__DATE__[2u] == 'p')                        ? 9u  /*Sep*/
-                      : (__DATE__[2u] == 't')                        ? 10u /*Oct*/
-                      : (__DATE__[2u] == 'v')                        ? 11u /*Nov*/
-                                                                     : 12u /*Dec*/);
-    uint8_t magic2 = ((__DATE__[4u] == ' ' ? 0 : __DATE__[4u] - '0') * 10u + (__DATE__[5u] - '0'));
-
-    eeprom_update_byte((void *)VIA_EEPROM_MAGIC_ADDR + 0, valid ? magic0 : 0xFF);
-    eeprom_update_byte((void *)VIA_EEPROM_MAGIC_ADDR + 1, valid ? magic1 : 0xFF);
-    eeprom_update_byte((void *)VIA_EEPROM_MAGIC_ADDR + 2, valid ? magic2 : 0xFF);
-}
-
 __attribute__((weak)) void via_init_kb(void)
 {
 }
@@ -93,29 +49,14 @@ void via_init(void)
     via_init_kb();
     via_set_layout_options_kb(via_get_layout_options());
 
-    if (!via_eeprom_is_valid()) {
-        LOG_W("via_eeprom is not valid. Write default values to EEPROM.\r\n");
-        eeconfig_init_via();
-    }
-
     LOG_I("initialize\r\n");
 }
 
 void eeconfig_init_via(void)
 {
     LOG_W("reset to default\r\n");
-    /* set the magic number to false, in case this gets interrupted */
-    via_eeprom_set_valid(false);
-    /* This resets the layout options */
     via_set_layout_options(VIA_EEPROM_LAYOUT_OPTIONS_DEFAULT);
-    /* This resets the keymaps in EEPROM to what is in flash. */
     dynamic_keymap_reset();
-    /* This resets the macros in EEPROM to nothing. */
-    // dynamic_keymap_macro_reset();
-    /* This resets the keyconfigs in EEPROM to what is in flash. */
-    //    dynamic_keyconfig_reset();
-    /* Save the magic number last, in case saving was interrupted */
-    via_eeprom_set_valid(true);
 }
 
 /* This is generalized so the layout options EEPROM usage can be
@@ -391,7 +332,6 @@ void interface_raw_recv(uint8_t *data, uint8_t length)
         }
 #ifdef VIA_EEPROM_ALLOW_RESET
         case id_eeprom_reset: {
-            via_eeprom_set_valid(false);
             eeconfig_init_via();
             break;
         }

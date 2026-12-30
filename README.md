@@ -2,7 +2,7 @@
 
 MKF is the open-source firmware for supported Keychron magnetic keyboards. This repository includes keyboard configurations, drivers, board support and build tools.
 
-[Build guide](BUILD.md) | [Supported models](apps/keychron/keyboard/keymap/) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md)
+[Supported models](apps/keychron/keyboard/keymap/) | [Build guide](BUILD.md) | [Settings and recovery](BUILD.md#8-saved-settings-and-recovery) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md)
 
 ## Get the source
 
@@ -16,28 +16,35 @@ git submodule status
 
 ## Build and update
 
-1. Follow the [Linux, WSL and macOS setup](BUILD.md#3-linux-wsl-and-macos) or [Windows PowerShell setup](BUILD.md#4-native-windows-powershell). Run commands from the repository root.
-2. List keyboard IDs and build the firmware for your model and layout. The examples below use the Keychron Q6 HE 8K with the US ANSI layout (`keychron/q6_he_8k/ansi`).
-3. [Verify the build](BUILD.md#verify-the-build). Check the keyboard configuration and the `.bin` path printed by the build script, for example `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
-4. [Flash the firmware](BUILD.md#6-flash-the-firmware). Open **[Keychron MKF updater](https://launcher.keychron.com/mkf-updater/)** and select the verified `.bin` file.
+### Build the firmware
 
-Entering [BOOT mode](BUILD.md#entering-boot-mode) with **Esc** clears all saved keyboard settings. The **physical button under the spacebar** enters BOOT mode without erasing settings. New firmware can still reset settings on startup. Back up your settings before flashing.
+For your first build, [choose a toolchain](BUILD.md#2-choose-a-toolchain) and follow the setup instructions for your platform. Run the commands below from the repository root. Replace `keychron/q6_he_8k/ansi` (Keychron Q6 HE 8K, US ANSI) with the exact ID for your model and layout from `list-keyboards`.
 
-**Before flashing**, compare the USB product ID (PID) in the generated filename (`1060` in this example) with the PID reported by the original Keychron firmware. If they differ unexpectedly, recheck your build configuration. If you intentionally changed the PID in your custom firmware, you can ignore the difference.
-
-**Windows PowerShell 5.1 or PowerShell 7** (see [first-time setup](BUILD.md#4-native-windows-powershell))
+**[Windows PowerShell 5.1 or PowerShell 7](BUILD.md#4-native-windows-powershell)**
 
 ```powershell
 .\mkf list-keyboards
 .\mkf compile -kb keychron/q6_he_8k/ansi
 ```
 
-**Linux, WSL and macOS**
+**[Linux, WSL and macOS](BUILD.md#3-linux-wsl-and-macos)**
 
 ```sh
 ./mkf list-keyboards
 ./mkf compile -kb keychron/q6_he_8k/ansi
 ```
+
+### Verify the build
+
+[Check the selected configuration and output file](BUILD.md#6-verify-the-build). For the Q6 HE 8K example, the final `Firmware` line points to `build/output/keychron_q6_he_8k_ansi_1060_v1.1.0.bin`.
+
+### Flash the firmware
+
+**Firmware updates may erase saved settings, including calibration.** Before entering BOOT mode, [export or record any custom settings you want to keep](BUILD.md#before-flashing).
+
+1. Before entering BOOT mode, [compare the USB PID](BUILD.md#check-the-usb-pid) in the filename (`1060` above) with the PID reported by the original Keychron firmware. Recheck the build ID if they differ unexpectedly.
+2. [Enter BOOT mode](BUILD.md#enter-boot-mode). **Esc** erases all saved settings immediately. The **physical button under the spacebar** preserves them on entry, but the new firmware may still [reset them at startup](BUILD.md#settings-retention).
+3. Open [Keychron MKF updater](https://launcher.keychron.com/mkf-updater/) and flash the verified `.bin` file.
 
 ## Customize your keyboard
 
@@ -50,9 +57,9 @@ Find your model in the [keyboard directory](apps/keychron/keyboard/keymap/) and 
 | [keyboard.c](apps/keychron/keyboard/keymap/q6_he_8k/keyboard.c) | Encoder settings and behavior shared across layouts |
 | [keyboard.h](apps/keychron/keyboard/keymap/q6_he_8k/keyboard.h) | Declarations shared across layouts |
 
-To handle key presses and releases, implement `process_record_user()` in either `keymap.c` or `keyboard.c`. Define each [hook](apps/keychron/keyboard/user_hooks.h) only once per build. Rebuild with the same keyboard ID after editing.
+**Changing default keys?** The keyboard uses its saved keymap even if you never edited it in Launcher. Swapping two keys in `keymap.c` leaves the layout CRC32 unchanged. See [how to apply new defaults](BUILD.md#testing-changes-to-keymapc) before flashing.
 
-For example, add this hook to the selected layout's `keymap.c` to ignore Caps Lock presses and releases. Return `true` for other keys so normal processing continues.
+For custom behavior, define each [hook](apps/keychron/keyboard/user_hooks.h) once per build, in either `keymap.c` or `keyboard.c`. For example, this hook ignores Caps Lock presses and releases while letting other keys through.
 
 ```c
 bool process_record_user(uint16_t keycode, keyrecord_t *record)
@@ -62,7 +69,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record)
 }
 ```
 
-Saved Launcher assignments override the defaults in `keymap.c` while the firmware considers them valid. If the build date of `via.c` changes, the firmware resets key assignments and layout options on startup. To apply new defaults when saved assignments still take precedence, [reset the keyboard](BUILD.md#reset-or-recover-the-keyboard).
+Keep callbacks nonblocking. Rebuild with the same keyboard ID after editing.
 
 ## Source layout
 
@@ -80,7 +87,7 @@ Hardware schematics, PCB projects, bills of materials and manufacturing files ar
 
 ## Update an existing checkout
 
-Save any local changes first. On a tracking branch, run `git pull --ff-only`, then `git submodule update --init --recursive`. See [troubleshooting](BUILD.md#7-troubleshooting) if the SDK changes.
+Save any local changes first. On a tracking branch, run `git pull --ff-only`, then `git submodule update --init --recursive`. See [troubleshooting](BUILD.md#9-troubleshooting) if the SDK changes.
 
 ## Case study: Keychron Q6 HE 8K
 

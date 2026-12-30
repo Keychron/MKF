@@ -87,6 +87,7 @@ extern void update_mixed_rgb_effect_count(void);
 #endif
 
 _Static_assert(sizeof(HSV) == 3, "Unexpected EEPROM color size");
+_Static_assert((uintptr_t)OFFSET_EFFECT_LIST + sizeof(effect_list) <= EEPROM_TOTAL_SIZE, "RGB data exceeds EEPROM");
 
 #ifdef KB_RGB_LEGACY_LED_COUNT
 // Q16 US originally stored only 67 LEDs. Append the last LED after the effects.

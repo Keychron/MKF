@@ -25,6 +25,8 @@ void eeprom_update_word(uint16_t *__p, uint16_t __value);
 void eeprom_update_dword(uint32_t *__p, uint32_t __value);
 void eeprom_update_block(const void *__src, void *__dst, size_t __n);
 
-#define EEPROM_TOTAL_SIZE WEAR_LEVELING_LOGICAL_SIZE
+// Keep the layout CRC at a fixed address, outside all configurable regions.
+#define EEPROM_TOTAL_SIZE (WEAR_LEVELING_LOGICAL_SIZE - 4)
+#define EEPROM_LAYOUT_CRC_ADDR ((uint32_t *)EEPROM_TOTAL_SIZE)
 
 #endif

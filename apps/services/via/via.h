@@ -23,12 +23,7 @@
 #include "eeconfig.h"
 #include "keyboard.h"
 
-// Keyboard level code can change where VIA stores the magic.
-// The magic is the build date YYMMDD encoded as BCD in 3 bytes,
-// thus installing firmware built on a different date to the one
-// already installed can be detected and the EEPROM data is reset.
-// The only reason this is important is in case EEPROM usage changes
-// and the EEPROM was not explicitly reset by bootmagic lite.
+// Keep the former three-byte date slot reserved so existing offsets stay fixed.
 #ifndef VIA_EEPROM_MAGIC_ADDR
 #define VIA_EEPROM_MAGIC_ADDR (EECONFIG_SIZE)
 #endif
@@ -147,14 +142,6 @@ enum via_qmk_audio_value {
     id_qmk_audio_enable = 1,
     id_qmk_audio_clicky_enable = 2,
 };
-
-// Can be called in an overriding via_init_kb() to test if keyboard level code usage of
-// EEPROM is invalid and use/save defaults.
-bool via_eeprom_is_valid(void);
-
-// Sets VIA/keyboard level usage of EEPROM to valid/invalid
-// Keyboard level code (eg. via_init_kb()) should not call this
-void via_eeprom_set_valid(bool valid);
 
 // Called by QMK core to initialize dynamic keymaps etc.
 void eeconfig_init_via(void);
