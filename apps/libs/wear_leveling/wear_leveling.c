@@ -822,6 +822,12 @@ wear_leveling_status_t wear_leveling_write(const uint32_t address, const void *v
     return status;
 }
 
+void wear_leveling_write_cache(uint32_t address, const void *value, size_t length)
+{
+    if (address < WEAR_LEVELING_LOGICAL_SIZE && length <= WEAR_LEVELING_LOGICAL_SIZE - address)
+        memcpy(&wear_leveling.cache[address], value, length);
+}
+
 /**
  * Reads logical data from the cache.
  */

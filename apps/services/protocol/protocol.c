@@ -94,9 +94,11 @@ ATTR_WEAK void protocol_post_task()
 
 int protocol_init(void)
 {
-    eeprom_driver_init();
     // USB reads the saved game controller mode before keyboard_init().
-    eeconfig_prepare_layout();
+    // A storage failure leaves the cache empty. Let keyboard_init() load
+    // defaults in RAM instead of repeatedly resetting before USB starts.
+    if (!eeprom_driver_init() || !eeconfig_prepare_layout(false))
+        LOG_E("EEPROM unavailable, using volatile defaults\r\n");
 
     KBD_ASSERT_ZERO_FUNC(protocol_pre_init());
     tx_thread_resume(&thread_usb_evt);
@@ -106,7 +108,8 @@ int protocol_init(void)
     tx_thread_resume(&thread_hid_raw);
 
     KBD_ASSERT_ZERO_FUNC(keyboard_init());
-    eeconfig_commit_layout();
+    if (!eeconfig_commit_layout())
+        LOG_E("EEPROM settings could not be saved\r\n");
 
     KBD_ASSERT_ZERO_FUNC(protocol_post_init());
 

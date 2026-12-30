@@ -22,18 +22,14 @@ hpm_stat_t nor_flash_init(nor_flash_config_t *cfg)
     uint32_t flag = disable_global_irq(CSR_MSTATUS_MIE_MASK);
 #endif
     hpm_stat_t status = rom_xpi_nor_auto_config(cfg->xpi_base, &cfg->nor_config, &option);
-    if (status != status_success) {
-#ifdef CONFIG_FEATURE_XIP
-        enable_global_irq(flag);
-#endif
-        return status;
+    if (status == status_success) {
+        status = rom_xpi_nor_get_property(cfg->xpi_base, &cfg->nor_config, xpi_nor_property_sector_size,
+                                          &cfg->sector_size);
     }
-
-    rom_xpi_nor_get_property(cfg->xpi_base, &cfg->nor_config, xpi_nor_property_sector_size, &cfg->sector_size);
 #ifdef CONFIG_FEATURE_XIP
     enable_global_irq(flag);
 #endif
-    return status_success;
+    return status;
 }
 
 hpm_stat_t nor_flash_read(nor_flash_config_t *cfg, uint8_t *buf, uint32_t addr, uint32_t size)
@@ -74,18 +70,25 @@ hpm_stat_t nor_flash_erase_sector(nor_flash_config_t *cfg, uint32_t start_addr)
     return status;
 }
 
-void nor_flash_erase(nor_flash_config_t *cfg, uint32_t start_addr, uint32_t size)
+hpm_stat_t nor_flash_erase(nor_flash_config_t *cfg, uint32_t start_addr, uint32_t size)
 {
+    uint32_t sector_size = cfg->sector_size;
+    if (!sector_size || start_addr % sector_size || !size || size % sector_size)
+        return status_invalid_argument;
+
+    hpm_stat_t status = status_success;
 #ifdef CONFIG_FEATURE_XIP
     uint32_t flag = disable_global_irq(CSR_MSTATUS_MIE_MASK);
 #endif
 
-    uint32_t sector_size = cfg->sector_size;
     for (uint32_t i = 0; i < size / sector_size; i++) {
-        nor_flash_erase_sector(cfg, start_addr + i * sector_size);
+        status = nor_flash_erase_sector(cfg, start_addr + i * sector_size);
+        if (status != status_success)
+            break;
     }
 
 #ifdef CONFIG_FEATURE_XIP
     enable_global_irq(flag);
 #endif
+    return status;
 }

@@ -44,6 +44,9 @@ wear_leveling_status_t wear_leveling_erase(void);
  */
 wear_leveling_status_t wear_leveling_write(uint32_t address, const void *value, size_t length);
 
+/** Update the volatile cache while the backing store is unavailable. */
+void wear_leveling_write_cache(uint32_t address, const void *value, size_t length);
+
 /**
  * Reads logical data from the cache.
  *

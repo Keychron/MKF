@@ -163,6 +163,54 @@ void factory_reset_notify(void)
     interface_raw_send(buf, RAW_EPSIZE);
 }
 #endif
+
+static bool factory_reset_settings(void)
+{
+#ifdef KC_OSSW_ENABLE
+    layer_state_t default_layer_tmp = DEFAULT_BASE_LAYER_STATE;
+#else
+    layer_state_t default_layer_tmp = default_layer_state;
+#endif
+#ifdef ANANLOG_MATRIX
+    extern void clear_matrix_row(void);
+    clear_matrix_row();
+#ifdef XINPUT_ENABLE
+    extern void xinput_factory_reset(void);
+    xinput_factory_reset();
+#endif
+#ifdef JOYSTICK_ENABLE
+    extern void joystick_factory_reset(void);
+    joystick_factory_reset();
+#endif
+#endif
+
+    // Erase once. eeconfig_init_kb() also resets the report rate.
+    if (!eeconfig_prepare_layout(true))
+        return false;
+
+    eeconfig_init();
+#ifdef ANANLOG_MATRIX
+    analog_matrix_factory_reset();
+#endif
+    keymap_config.raw = eeconfig_read_keymap();
+    default_layer_set(default_layer_tmp);
+#ifdef LED_MATRIX_ENABLE
+    if (!led_matrix_is_enabled())
+        led_matrix_enable();
+    led_matrix_init();
+#endif
+#ifdef RGB_MATRIX_ENABLE
+    if (!rgb_matrix_is_enabled())
+        rgb_matrix_enable();
+    rgb_matrix_init();
+#endif
+#ifdef SIDE_LED_VDD
+    extern void eeconfig_update_side_rgb_matrix_default(void);
+    eeconfig_update_side_rgb_matrix_default();
+#endif
+    return eeconfig_commit_layout();
+}
+
 static inline void factory_timer_check(void)
 {
     if (timer_elapsed32(factory_reset_timer) > 3000) {
@@ -170,7 +218,7 @@ static inline void factory_timer_check(void)
 
         if ((factory_reset_state == KEY_PRESS_FACTORY_RESET) && (COUNT_PRESSED_KEYS() < 4)) {
 #ifdef WDG_ENABLE
-            /* Extend watchdog timeout to 1500ms during factory reset (eeconfig_init/flash erase may take long) */
+            /* Allow 2 seconds between progress updates during factory reset. */
             ewdg_reset_init(2000);
             wdg_refresh();
 #endif
@@ -185,61 +233,22 @@ static inline void factory_timer_check(void)
             prof_combo = 0; // Clear the profile combo flag.
             extern uint8_t rate_combo;
             rate_combo = 0;
-//            clear_keyboard(); // Avoid key being pressed after NKRO state changed
-#ifdef KC_OSSW_ENABLE
-            layer_state_t default_layer_tmp = DEFAULT_BASE_LAYER_STATE;
-#else
-            layer_state_t default_layer_tmp = default_layer_state;
-#endif
-#ifdef HSUSB_8K_ENABLE
-            extern void report_rate_reset(void);
-            report_rate_reset();
-#endif
 
-#ifdef ANANLOG_MATRIX
-            eeconfig_disable();
-
-            extern void clear_matrix_row(void);
-            clear_matrix_row();
-#ifdef XINPUT_ENABLE
-            extern void xinput_factory_reset(void);
-            xinput_factory_reset();
-#endif
-
-#ifdef JOYSTICK_ENABLE
-            extern void joystick_factory_reset(void);
-            joystick_factory_reset();
-#endif
-            analog_matrix_factory_reset();
-#endif
-            if (!eeconfig_is_enabled())
-                eeconfig_init();
-
-            keymap_config.raw = eeconfig_read_keymap();
-            default_layer_set(default_layer_tmp);
-#ifdef LED_MATRIX_ENABLE
-            if (!led_matrix_is_enabled())
-                led_matrix_enable();
-            led_matrix_init();
-#endif
-#ifdef RGB_MATRIX_ENABLE
-            if (!rgb_matrix_is_enabled())
-                rgb_matrix_enable();
-            rgb_matrix_init();
-#endif
-#ifdef SIDE_LED_VDD
-            extern void eeconfig_update_side_rgb_matrix_default(void);
-            eeconfig_update_side_rgb_matrix_default();
-//    side_rgb_matrix_config_temp_get();
-#endif
-#ifdef SETTINGS_CHANGED_NOTIFY_ENABLE
-            factory_reset_notify();
-#endif
+            bool success = factory_reset_settings();
 #ifdef WDG_ENABLE
-            /* Restore watchdog timeout to 1000ms after factory reset completes */
             ewdg_reset_init(1000);
             wdg_refresh();
 #endif
+            if (success) {
+#ifdef SETTINGS_CHANGED_NOTIFY_ENABLE
+                factory_reset_notify();
+#endif
+            } else {
+                factory_reset_ind_timer = 0;
+                factory_reset_ind_state = 0;
+                rgb_flash_flg_set(false);
+                factory_mode_set(false);
+            }
         } else if ((factory_reset_state == KEY_PRESS_BACKLIGTH_TEST) && (COUNT_PRESSED_KEYS() < 4)) {
 #ifdef LED_MATRIX_ENABLE
             if (!led_matrix_is_enabled())

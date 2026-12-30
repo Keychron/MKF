@@ -438,6 +438,11 @@ extern calibrated_value_t calib_values[MATRIX_ROWS][MATRIX_COLS];
 extern uint16_t convert_to_travel(uint8_t index, uint8_t row, uint8_t col, uint16_t value, calibrated_value_t *cal_val);
 #endif
 
+uint32_t hall_driver_frame_count(void)
+{
+    return hall_frame_seq;
+}
+
 /* Thread-context: refresh analog_val[][] from the latest hall samples.
  * Skips work when no new frame arrived since the previous call.
  * Safe to call freely from keyboard_task(). */

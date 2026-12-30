@@ -24,8 +24,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 void eeconfig_init(void);
 void eeconfig_init_post(void);
-void eeconfig_prepare_layout(void);
-void eeconfig_commit_layout(void);
+bool eeconfig_prepare_layout(bool force_reset);
+bool eeconfig_layout_pending(void);
+bool eeconfig_commit_layout(void);
 
 void eeconfig_enable(void);
 void eeconfig_disable(void);

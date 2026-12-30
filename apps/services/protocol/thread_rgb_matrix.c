@@ -9,6 +9,7 @@
 #include "log.h"
 #include "rgb_matrix.h"
 #include "timer.h"
+#include "eeconfig.h"
 #include "factory_test.h"
 #include "led.h"
 #include "SideLed_common.h"
@@ -22,6 +23,11 @@ void thread_rgb_matrix_entry(ULONG param)
 {
     (void)param;
     for (;;) {
+        // Defer background LED settings writes while EEPROM is being rebuilt.
+        if (eeconfig_layout_pending()) {
+            tx_thread_sleep(RGB_MATRIX_TASK_INTERVAL_MS);
+            continue;
+        }
         rgb_matrix_task();
 #if defined(SIDE_LED_VDD)
         side_led_task();

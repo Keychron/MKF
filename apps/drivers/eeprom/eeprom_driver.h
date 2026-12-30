@@ -17,10 +17,12 @@
 #ifndef __EEPROM_DRIVER_H__
 #define __EEPROM_DRIVER_H__
 
+#include <stdbool.h>
 #include "eeprom.h"
 
-void eeprom_driver_init(void);
-void eeprom_driver_erase(void);
+bool eeprom_driver_init(void);
+bool eeprom_driver_erase(void);
+bool eeprom_driver_is_ok(void);
 void eeprom_read_block(void *buf, const void *addr, size_t len);
 void eeprom_write_block(const void *buf, void *addr, size_t len);
 

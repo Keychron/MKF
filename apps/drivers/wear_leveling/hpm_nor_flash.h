@@ -64,7 +64,7 @@ hpm_stat_t nor_flash_erase_sector(nor_flash_config_t *cfg, uint32_t start_addr);
      * @param[in] start_addr erase physical start addr
      * @param[in] size erase bytes size
      */
-void nor_flash_erase(nor_flash_config_t *cfg, uint32_t start_addr, uint32_t size);
+hpm_stat_t nor_flash_erase(nor_flash_config_t *cfg, uint32_t start_addr, uint32_t size);
 
 #ifdef __cplusplus
 }

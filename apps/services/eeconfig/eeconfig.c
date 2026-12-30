@@ -39,28 +39,39 @@ static uint32_t layout_crc32(void)
     return (crc == 0 || crc == UINT32_MAX) ? 1 : crc;
 }
 
-static bool layout_reset_pending;
+static volatile bool layout_reset_pending;
 
-void eeconfig_prepare_layout(void)
+bool eeconfig_layout_pending(void)
 {
-    layout_reset_pending = !eeconfig_is_enabled() || eeprom_read_dword(EEPROM_LAYOUT_CRC_ADDR) != layout_crc32();
-    if (layout_reset_pending)
-        eeprom_driver_erase();
+    return layout_reset_pending;
 }
 
-void eeconfig_commit_layout(void)
+bool eeconfig_prepare_layout(bool force_reset)
 {
-    // Wait until the normal boot path has restored all defaults, including profiles.
-    if (layout_reset_pending && eeconfig_is_enabled()) {
-        eeprom_update_dword(EEPROM_LAYOUT_CRC_ADDR, layout_crc32());
+    layout_reset_pending = force_reset || !eeconfig_is_enabled() ||
+                           eeprom_read_dword(EEPROM_LAYOUT_CRC_ADDR) != layout_crc32();
+    if (layout_reset_pending && !eeprom_driver_erase()) {
         layout_reset_pending = false;
+        return false;
     }
+    return true;
+}
+
+bool eeconfig_commit_layout(void)
+{
+    // Both startup and factory reset must finish restoring profiles and
+    // calibration before a subsequent boot can accept the new layout.
+    bool enabled = eeconfig_is_enabled();
+    if (layout_reset_pending && enabled && eeprom_driver_is_ok())
+        eeprom_update_dword(EEPROM_LAYOUT_CRC_ADDR, layout_crc32());
+    layout_reset_pending = false;
+    return enabled && eeprom_driver_is_ok();
 }
 
 void eeconfig_init(void)
 {
-    if (!layout_reset_pending)
-        eeprom_driver_erase();
+    if (!layout_reset_pending && eeprom_driver_is_ok() && !eeprom_driver_erase())
+        return;
 
     eeconfig_enable();
     eeprom_update_dword(EECONFIG_DEBUG, 0);
@@ -108,8 +119,8 @@ void eeconfig_init(void)
     eeconfig_init_kb();
     eeconfig_init_user();
     eeconfig_init_post();
-    // A factory reset at runtime also erases the stored CRC.
-    if (!layout_reset_pending)
+    // Standalone callers do not use the prepare/commit pair.
+    if (!layout_reset_pending && eeprom_driver_is_ok())
         eeprom_update_dword(EEPROM_LAYOUT_CRC_ADDR, layout_crc32());
 }
 

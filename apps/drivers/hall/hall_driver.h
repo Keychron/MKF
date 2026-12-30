@@ -17,6 +17,8 @@ typedef struct {
 
 extern void hall_driver_init(void);
 extern void gpio_write_pin_extra(uint32_t port, uint8_t pin, uint8_t high);
+/* Number of complete Hall scans published by the DMA interrupt. */
+uint32_t hall_driver_frame_count(void);
 /* Refresh analog_val[][] from the latest hall samples (thread context).
  * Cheap no-op when no new scan frame has arrived since the last call. */
 extern void hall_driver_update_analog(void);

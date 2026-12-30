@@ -117,42 +117,42 @@ ATTR_WEAK void keyboard_post_task(void)
 }
 
 #include "hpm_romapi.h"
-#include "analog_matrix.h"
+#include "analog_travel.h"
 extern calibrated_value_t calib_values[MATRIX_ROWS][MATRIX_COLS];
 ATTR_WEAK void bootmagic(void)
 {
     extern uint16_t analog_val[MATRIX_ROWS][MATRIX_COLS];
-    extern uint16_t convert_to_travel(uint8_t index, uint8_t row, uint8_t col, uint16_t value,
-                                      calibrated_value_t * cal_val);
-    /* analog_val[][] is now populated by hall_driver_update_analog() in
-     * thread context (no longer inside the DMA IRQ). Since keyboard_task()
-     * has not started yet, manually pump a few hall scan frames into
-     * analog_val[][] before reading ESC, otherwise we always see 0 here
-     * and never enter ISP. */
-    clock_cpu_delay_ms(20); /* let DMA fill the ring buffer */
-    hall_driver_update_analog();
-    LOG_RF("ESC travel:%d\n\r", convert_to_travel(0, 0, 0, analog_val[0][0], &calib_values[0][0]));
-#if (TRAVEL_UNIT == 3)
-    if (convert_to_travel(0, 0, 0, analog_val[0][0], &calib_values[0][0]) >= (2600 * TRAVEL_SCALE))
-    {
-        clock_cpu_delay_ms(20);
-        hall_driver_update_analog();
+    const uint8_t switch_index = switch_index_get();
+    const switch_param_t *sw = &switch_data[switch_index];
+    calibrated_value_t *esc = &calib_values[0][0];
+    const uint16_t threshold = (TRAVEL_UNIT == 3 ? 2600 : 220) * TRAVEL_SCALE;
 
-        if (convert_to_travel(0, 0, 0, analog_val[0][0], &calib_values[0][0]) < (2600 * TRAVEL_SCALE))
-            return;
-#else
-    if (convert_to_travel(0, 0, 0, analog_val[0][0], &calib_values[0][0]) >= (220 * TRAVEL_SCALE)) {
-        clock_cpu_delay_ms(20);
-        hall_driver_update_analog();
-        if (convert_to_travel(0, 0, 0, analog_val[0][0], &calib_values[0][0]) < (220 * TRAVEL_SCALE))
-            return;
-#endif
-        eeprom_driver_erase();
-        api_boot_arg_t boot_arg = {
-            .index = 0, .peripheral = API_BOOT_PERIPH_AUTO, .src = API_BOOT_SRC_ISP, .tag = API_BOOT_TAG};
+    /* The full-travel endpoint must be below the valid rest range. */
+    if (esc->zero_travel < MIN_VALID_ZERO_TRAVEL_VALUE || esc->zero_travel > sw->max_value ||
+        esc->full_travel == 0 || esc->full_travel < sw->min_value || esc->full_travel >= MIN_VALID_ZERO_TRAVEL_VALUE)
+        return;
 
-        ROM_API_TABLE_ROOT->run_bootloader(&boot_arg);
+    /* Missing or stale samples must never trigger a destructive Esc boot. */
+    for (uint8_t sample = 0; sample < 2; ++sample) {
+        uint32_t frame = hall_driver_frame_count();
+        clock_cpu_delay_ms(20);
+        if (hall_driver_frame_count() == frame)
+            return;
+        hall_driver_update_analog();
+        uint16_t value = analog_val[0][0];
+        if (value == 0 || value < sw->min_value || value > sw->max_value)
+            return;
+
+        uint16_t travel = convert_to_travel(switch_index, 0, 0, value, esc);
+        LOG_RF("ESC travel:%d\n\r", travel);
+        if (travel < threshold)
+            return;
     }
+
+    eeprom_driver_erase();
+    api_boot_arg_t boot_arg = {
+        .index = 0, .peripheral = API_BOOT_PERIPH_AUTO, .src = API_BOOT_SRC_ISP, .tag = API_BOOT_TAG};
+    ROM_API_TABLE_ROOT->run_bootloader(&boot_arg);
 }
 
 int keyboard_init(void)
