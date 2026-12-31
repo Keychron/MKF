@@ -189,6 +189,7 @@
 #define KB_CHYT6028_DRIVER
 #define KC_OSSW_ENABLE
 #define PROFILE_COMB_KEY
+#define PROFILE_BOOT_PROFILE_0
 #define REPORT_RATE_COMB_KEY
 /*------------------------------------------------------------------------------
  * 2.4 DIP Switch Pins (Single DIP, no 3-pos)

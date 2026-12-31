@@ -89,6 +89,22 @@ Hardware schematics, PCB projects, bills of materials and manufacturing files ar
 
 Save any local changes first. On a tracking branch, run `git pull --ff-only`, then `git submodule update --init --recursive`. See [troubleshooting](BUILD.md#9-troubleshooting) if the SDK changes.
 
+## Configure turbo from a script
+
+[`tools/turbo_hid.py`](tools/turbo_hid.py) talks to a Keychron Q19 HE 8K (VID `0x3434`, PID `0x1005`) over raw HID. Install the dependency with `pip install hidapi`.
+
+```
+python tools/turbo_hid.py list                        # features, global period, turbo/DKR keys
+python tools/turbo_hid.py ms-set 250                  # 10-1000 ms, 'default' (250) or 'cps' (per-key CPS)
+python tools/turbo_hid.py set-key 2 3 --save          # row 2, col 3 becomes a turbo key
+python tools/turbo_hid.py clear-key 2 3 --save
+python tools/turbo_hid.py --dry-run set-key 2 3       # print the packets, send nothing
+```
+
+`row` and `col` are matrix positions (5 rows, 14 columns), not keycodes: a turbo key repeats whatever the key already types. `--cps` sets the per-key rate that applies only when the global period is `cps`. The script uses the active profile unless `--profile` is given. Packet formats come from the firmware (`profile.c`, `analog_matrix.c`, `latching_key.c`). Pass `--report-id` if your hidapi setup needs a report ID byte other than 0.
+
+The Q19 HE 8K always boots on HE profile 0 (turbo keys are stored per profile). Fn+P then Z/X/C still switches profiles while running, but the next power cycle returns to profile 0.
+
 ## Case study: Keychron Q6 HE 8K
 
 The [Keychron Q6 HE 8K](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) runs MKF. RTINGS bought one at retail and ran it through its keyboard test bench. These are the numbers it published on June 16, 2026.

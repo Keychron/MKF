@@ -155,4 +155,6 @@ enum {
     MACRO_REPEAT_SET,             // 0x1C
     TAP_DANCE_CFG_GET,            // 0x1D
     TAP_DANCE_CFG_SET,            // 0x1E
+    LATCH_TURBO_MS_GET,           // 0x1F
+    LATCH_TURBO_MS_SET,           // 0x20
 };

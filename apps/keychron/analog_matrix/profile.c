@@ -299,6 +299,10 @@ void profile_init(bool reset)
 
         if (current_profile_index >= PROFILE_COUNT)
             current_profile_index = 0;
+#ifdef PROFILE_BOOT_PROFILE_0
+        /* Always start on profile 0; runtime switching still persists as before. */
+        current_profile_index = 0;
+#endif
 
         cur_prof = &profile[current_profile_index];
 
@@ -507,7 +511,7 @@ bool profile_set_adv_mode(uint8_t *data)
             if (repeat_key_list_count >= 20)
                 return false;
             uint8_t freq = data[4];
-            if (freq > 100 || freq < 5)
+            if (freq > 100 || freq < 1)
                 return false;
 
 #if defined(DKR_ENABLE) && defined(TURBO_ENABLE)

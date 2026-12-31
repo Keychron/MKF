@@ -297,6 +297,8 @@ bool kc_raw_hid_rx(uint8_t *data, uint8_t length)
                     return true;
 #ifdef LATCHING_KEY_ENABLE
                 case LATCH_CFG_GET_COUNT ... LATCH_CFG_SET:
+                case LATCH_TURBO_MS_GET:
+                case LATCH_TURBO_MS_SET:
                     latching_key_raw_hid_rx(data, length);
                     break;
 #endif
