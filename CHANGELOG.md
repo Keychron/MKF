@@ -6,6 +6,7 @@
 
 ### Added
 
+- Added an optional global turbo tap period in milliseconds. The new raw HID commands `LATCH_TURBO_MS_GET` (0x1F) and `LATCH_TURBO_MS_SET` (0x20) read and write it. It accepts 10 to 1000 ms (250 ms is 4 taps per second) and is saved in the previously unused header field of the latching-key EEPROM area. While it is set, every turbo key repeats at that period. Setting 0 clears it, and each key then uses its own taps-per-second value as before. Existing saved settings and HID record formats are unchanged.
 - Added a size check for `flash_xip` builds. CMake reports the space remaining before EEPROM and removes empty or oversized firmware images.
 - Added a README for each keyboard model with layout IDs, USB PIDs, build commands and flashing instructions.
 - Added hooks for key events, initialization, layer changes, periodic tasks and EEPROM resets.

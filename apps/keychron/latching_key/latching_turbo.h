@@ -25,6 +25,12 @@
 #    define TURBO_KEY_MAX 8
 #endif
 
+/* Optional global turbo tap period in ms (HID LATCH_TURBO_MS_SET). When set it
+ * overrides each key's CPS; 0 keeps the per-key CPS. 250 ms is 4 taps per second. */
+#define TURBO_PERIOD_MS_MIN 10
+#define TURBO_PERIOD_MS_MAX 1000
+#define TURBO_PERIOD_MS_DEFAULT 250
+
 /* Turbo key CPS (counts per second) range */
 #define TURBO_CPS_MIN 1
 #define TURBO_CPS_MAX 100
