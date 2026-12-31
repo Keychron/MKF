@@ -299,6 +299,10 @@ void profile_init(bool reset)
 
         if (current_profile_index >= PROFILE_COUNT)
             current_profile_index = 0;
+#ifdef PROFILE_BOOT_PROFILE_0
+        /* Always start on profile 0; runtime switching still persists as before. */
+        current_profile_index = 0;
+#endif
 
         cur_prof = &profile[current_profile_index];
 

@@ -103,6 +103,8 @@ python tools/turbo_hid.py --dry-run set-key 2 3       # print the packets, send 
 
 `row` and `col` are matrix positions (5 rows, 14 columns), not keycodes: a turbo key repeats whatever the key already types. `--cps` sets the per-key rate that applies only when the global period is `cps`. The script uses the active profile unless `--profile` is given. Packet formats come from the firmware (`profile.c`, `analog_matrix.c`, `latching_key.c`). Pass `--report-id` if your hidapi setup needs a report ID byte other than 0.
 
+The Q19 HE 8K always boots on HE profile 0 (turbo keys are stored per profile). Fn+P then Z/X/C still switches profiles while running, but the next power cycle returns to profile 0.
+
 ## Case study: Keychron Q6 HE 8K
 
 The [Keychron Q6 HE 8K](apps/keychron/keyboard/keymap/q6_he_8k/readme.md) runs MKF. RTINGS bought one at retail and ran it through its keyboard test bench. These are the numbers it published on June 16, 2026.

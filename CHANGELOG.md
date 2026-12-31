@@ -14,6 +14,8 @@
 
 ### Changed
 
+- The Q19 HE 8K now always starts on HE profile 0 after power-up (`PROFILE_BOOT_PROFILE_0` in its `config.h`). Switching profiles at runtime with Fn+P then Z/X/C still works and is saved as before, but the saved choice is not used at the next boot. No EEPROM or HID layout changes.
+
 - Replaced the VIA build date check with an EEPROM layout CRC32. Changing the build date or default key assignments alone leaves the saved keymap in effect. See [testing changes to `keymap.c`](BUILD.md#testing-changes-to-keymapc).
 - Aligned Windows and Unix build checks for keyboard IDs, CMake versions, the pinned SDK revision and the generated `.bin` file.
 - Moved layout settings and key assignments into separate `config.h` and `keymap.c` files. Shared model code lives in `keyboard.c` and `keyboard.h`.
