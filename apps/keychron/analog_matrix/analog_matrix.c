@@ -331,7 +331,7 @@ extern void dkr_clear_key_runtime(analog_key_t *key, uint8_t row, uint8_t col);
 extern matrix_row_t repeat_matrix[MATRIX_ROWS];
 #define REPEAT_INVALID_IDX 0xFF
 #define DKR_MAX_FREQ    100
-#define DKR_MIN_FREQ    5
+#define DKR_MIN_FREQ    1
 #endif
 
 calibrated_value_t calib_values[MATRIX_ROWS][MATRIX_COLS];

@@ -26,6 +26,7 @@
 ### Fixed
 
 - Fixed the patch number in the firmware version reported by the factory test command.
+- Fixed analog-matrix turbo and DKR keys being limited to 5 taps per second or more. A saved frequency of 1 to 4 was reset to 100, and turbo clamped to 5. Frequencies from 1 to 100 are now honored, so turbo can go down to 1 tap per second.
 - Preserved calibration mask bits for columns beyond the first 16.
 - Corrected the Q16 HE 8K US LED count from 67 to 68 while keeping the EEPROM offsets for the first 67 LEDs.
 - Fixed overlapping memory copies when updating RGB key hit history.

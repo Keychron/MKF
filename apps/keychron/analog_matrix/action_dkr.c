@@ -28,7 +28,7 @@
 
 // Dynamic key repeat related
 #define DKR_FIRST_TAP         0x80
-#define DKR_MIN_FREQ          5
+#define DKR_MIN_FREQ          1
 #define DKR_MAX_FREQ          100
 #define DKR_FREQ_RANGE_MARGIN 3
 #define DKR_TAP_DELAY         1
