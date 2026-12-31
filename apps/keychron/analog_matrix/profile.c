@@ -507,7 +507,7 @@ bool profile_set_adv_mode(uint8_t *data)
             if (repeat_key_list_count >= 20)
                 return false;
             uint8_t freq = data[4];
-            if (freq > 100 || freq < 5)
+            if (freq > 100 || freq < 1)
                 return false;
 
 #if defined(DKR_ENABLE) && defined(TURBO_ENABLE)

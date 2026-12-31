@@ -128,6 +128,18 @@ void latching_key_task(void)
     latching_turbo_task();
 }
 
+/* Effective global turbo period for analog-matrix turbo keys.
+ * Returns false when the host selected per-key CPS. */
+bool latching_turbo_global_period_ms(uint16_t *period_ms)
+{
+    uint16_t ms = latching_hdr.turbo_period_ms;
+    if (ms == TURBO_PERIOD_MS_CPS) {
+        return false;
+    }
+    *period_ms = ms ? ms : TURBO_PERIOD_MS_DEFAULT;
+    return true;
+}
+
 /* EEPROM helpers */
 static void latching_key_save(void)
 {

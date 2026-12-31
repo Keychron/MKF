@@ -43,6 +43,7 @@ matrix_row_t repeat_matrix[MATRIX_ROWS] = {0};
 typedef struct {
     analog_key_t *key;
     uint8_t freq;
+    uint16_t period_ms; // Turbo only: fixed tap period from the global ms setting; 0 uses freq
     uint32_t last_time;
     uint16_t keycode;
     bool suppress;
@@ -140,6 +141,7 @@ void repeat_key_list_add(analog_key_t *key)
         repeat_state_t *state = &repeat_key_list[repeat_key_list_count++];
         state->key = key;
         state->freq = 0;
+        state->period_ms = 0;
         state->last_time = 0;
         state->keycode = 0;
         state->suppress = false;
@@ -155,6 +157,7 @@ void repeat_state_init(analog_key_t *key)
     repeat_state_t *state = repeat_get_state(key);
     if (state) {
         state->freq = 0;
+        state->period_ms = 0;
         state->keycode = 0;
         state->last_time = 0;
         state->suppress = false;
@@ -188,6 +191,7 @@ static inline void clear_repeat_state(analog_key_t *key, repeat_state_t *state)
     }
 
     state->freq = 0;
+    state->period_ms = 0;
     state->keycode = 0;
     state->last_time = 0;
 }
@@ -348,6 +352,17 @@ bool turbo_action(analog_key_t *key)
     if (freq > DKR_MAX_FREQ)
         freq = DKR_MAX_FREQ;
 
+    state->period_ms = 0;
+#ifdef LATCHING_KEY_ENABLE
+    /* The global ms period (default 250 ms) overrides the per-key frequency
+     * unless it was set to "use per-key CPS". */
+    extern bool latching_turbo_global_period_ms(uint16_t * period_ms);
+    uint16_t period_ms;
+    if (latching_turbo_global_period_ms(&period_ms)) {
+        state->period_ms = period_ms;
+    }
+#endif
+
     return repeat_action(key, state, freq);
 }
 #endif
@@ -368,8 +383,11 @@ void repeat_task(void)
                     state->freq &= 0x7F;
                     state->last_time = timer_read32();
                 }
-            } else if (state->freq && timer_elapsed32(state->last_time) > 1000 / state->freq - DKR_TAP_DELAY) {
-                uint32_t interval = 1000 / state->freq;
+            } else if (state->freq) {
+                uint32_t interval = state->period_ms ? state->period_ms : 1000 / state->freq;
+                if (timer_elapsed32(state->last_time) <= interval - DKR_TAP_DELAY) {
+                    continue;
+                }
                 state->last_time += interval;
                 if (timer_elapsed32(state->last_time) >= interval) {
                     state->last_time = timer_read32();
@@ -406,6 +424,7 @@ void dkr_reset_all(void)
      * features remain functional after AMC_SET_JOYSTICK_MODE / clear_analog_state. */
     for (uint8_t i = 0; i < repeat_key_list_count; i++) {
         repeat_key_list[i].freq = 0;
+        repeat_key_list[i].period_ms = 0;
         repeat_key_list[i].keycode = 0;
         repeat_key_list[i].last_time = 0;
         repeat_key_list[i].suppress = false;
