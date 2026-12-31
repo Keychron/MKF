@@ -69,7 +69,7 @@ typedef struct __attribute__((packed)) {
     uint32_t magic;
     uint8_t version;
     uint8_t count;
-    uint16_t turbo_period_ms; // Global turbo period in ms; 0 (the old "reserved" value) keeps each key's CPS
+    uint16_t turbo_period_ms; // Global turbo period: 0 = unset (TURBO_PERIOD_MS_DEFAULT), TURBO_PERIOD_MS_CPS = per-key CPS, else ms
 } latching_key_header_t;
 
 /* Record layout (3 bytes): row/col/layer/type/n */
@@ -172,7 +172,7 @@ void latching_key_init(void)
     uint8_t *base = (uint8_t *)(EECONFIG_BASE_LATCHING_KEY);
     eeprom_read_block(&latching_hdr, base, sizeof(latching_hdr));
     latching_key_valid();
-    if (latching_hdr.turbo_period_ms &&
+    if (latching_hdr.turbo_period_ms && latching_hdr.turbo_period_ms != TURBO_PERIOD_MS_CPS &&
         (latching_hdr.turbo_period_ms < TURBO_PERIOD_MS_MIN || latching_hdr.turbo_period_ms > TURBO_PERIOD_MS_MAX)) {
         latching_hdr.turbo_period_ms = 0;
         latching_key_save();
@@ -442,8 +442,13 @@ static bool find_turbo_record(uint8_t layer, uint8_t row, uint8_t col, uint16_t 
         latching_key_record_t *r = &latching_records[i];
         if (r->layer == layer && r->row == row && r->col == col && r->type == LATCH_ENTRY_TURBO) {
             if (out_period_ms) {
-                *out_period_ms = latching_hdr.turbo_period_ms ? latching_hdr.turbo_period_ms
-                                                              : latching_turbo_cps_to_tap_period_ms(r->n);
+                uint16_t ms = latching_hdr.turbo_period_ms;
+                if (ms == 0) {
+                    ms = TURBO_PERIOD_MS_DEFAULT;
+                } else if (ms == TURBO_PERIOD_MS_CPS) {
+                    ms = latching_turbo_cps_to_tap_period_ms(r->n);
+                }
+                *out_period_ms = ms;
             }
 
             return true;
@@ -541,7 +546,7 @@ void latching_key_raw_hid_rx(uint8_t *data, uint8_t length)
         } break;
 
         case LATCH_TURBO_MS_GET:
-            // Reply: current ms (0 = per-key CPS), min, max, default; 16-bit little-endian.
+            // Reply: stored value (0 = unset/default, TURBO_PERIOD_MS_CPS = per-key CPS, else ms), min, max, default; 16-bit little-endian.
             data[3] = latching_hdr.turbo_period_ms & 0xFF;
             data[4] = latching_hdr.turbo_period_ms >> 8;
             data[5] = TURBO_PERIOD_MS_MIN & 0xFF;
@@ -553,9 +558,9 @@ void latching_key_raw_hid_rx(uint8_t *data, uint8_t length)
             break;
 
         case LATCH_TURBO_MS_SET: {
-            // Parameter: ms, 16-bit little-endian. 0 clears the override and restores per-key CPS.
+            // Parameter: 16-bit little-endian. 0 restores the default (250 ms), 0xFFFF uses each key's CPS, else ms.
             uint16_t ms = (uint16_t)data[3] | ((uint16_t)data[4] << 8);
-            if (ms != 0 && (ms < TURBO_PERIOD_MS_MIN || ms > TURBO_PERIOD_MS_MAX)) {
+            if (ms != 0 && ms != TURBO_PERIOD_MS_CPS && (ms < TURBO_PERIOD_MS_MIN || ms > TURBO_PERIOD_MS_MAX)) {
                 success = false;
             } else {
                 latching_turbo_clear();
